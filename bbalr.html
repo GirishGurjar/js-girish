@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Seating Logic Lab: Think Like an AI</title>
+<title>Data Interpretation Lab: Think Like an Analyst</title>
 <style>
 :root{--bg:#0A1F44;--card:#102A5C;--card2:#173672;--tx:#F4F7FF;--mut:#A9B8DA;--b:#FF6B1A;--v:#FF9A3D;--c:#FFC857;--ok:#34d399;--bad:#f87171;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box}
@@ -30,121 +30,105 @@ button.pri{background:linear-gradient(90deg,var(--b),var(--v));border:0;font-wei
 ol.cl{margin:6px 0 0;padding-left:22px}ol.cl li{margin:4px 0}
 .fb{padding:12px;border-radius:12px;margin-top:12px}.fb.ok{background:#0f3a2e;border:1px solid var(--ok)}.fb.bad{background:#40191f;border:1px solid var(--bad)}
 svg{width:100%;height:auto;max-width:640px;display:block;margin:8px auto}
-.seat{fill:#173672;stroke:#FF6B1A;stroke-width:2}.seat.hl{fill:#FFC85733;stroke:#FFC857;stroke-width:4}
-.nm{fill:#F4F7FF;font:700 22px system-ui}.lb{fill:#9fb0d3;font:14px system-ui}.lk{stroke:#FF9A3D;stroke-width:2;stroke-dasharray:5 4}.lk.hl{stroke:#FFC857;stroke-width:3}
+.lb{fill:#9fb0d3;font:14px system-ui}
+.nm{fill:#F4F7FF;font:700 22px system-ui}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
 .big{font-size:56px;font-weight:800;line-height:1}
 input,textarea{font:inherit;width:100%;max-width:440px;padding:10px 12px;border-radius:10px;border:1px solid var(--b);background:var(--bg);color:var(--tx)}
 label{font-weight:600}.brand{font-weight:800;letter-spacing:.18em;color:var(--c);font-size:14px;margin-top:6px}.brand span{font-weight:600;color:var(--mut)}
-table{width:100%;border-collapse:collapse}th,td{padding:8px;border-bottom:1px solid #2E4A86;text-align:left}
+table{width:100%;border-collapse:collapse;min-width:300px}th,td{padding:8px;border-bottom:1px solid #2E4A86;text-align:left}
 @media(max-width:520px){.wrap{padding:10px}.card{padding:14px}.op{font-size:16px}}
 </style></head><body>
 <div class="wrap">
-<div class="brand">STRIDE <span>SCHOOL OF BUSINESS</span></div><h1>Seating Logic Lab: <span>Think Like an AI</span></h1>
+<div class="brand">STRIDE <span>SCHOOL OF BUSINESS</span></div><h1>Data Interpretation Lab: <span>Think Like an Analyst</span></h1>
 <div id="hud" hidden><div class="hud"><span id="qn"></span><span id="sc"></span></div><div class="bar"><i id="pb"></i></div></div>
 <main id="app"></main>
 </div>
 <script>
 const L=["1","2","3","4"];
 const P=[
-{t:"Bench grouping",ty:"bench",title:"Puzzle 1 · Seven students on three benches",setup:"Seven students A, B, C, D, E, F and G (boys and girls) sit on three benches I, II and III. Each bench has at least two students and at least one girl.",
-benches:[["A","D","E"],["F","B"],["C","G"]],
-clues:["C is a girl, and she does not sit with A, E or D.","F is a boy and sits with only B.","A sits on Bench I with his friends.","G sits on Bench III.","E is the brother of C."],
-steps:["F is a boy and sits with only B, so that bench has exactly F and B. Every bench needs a girl, so B is a girl.","E is C’s brother, so E is a boy. A is a boy too (“his friends”). C cannot sit with A, E, D, F or B, so the only person left for C is G: C and G sit together.","G is on Bench III, so C and G are on Bench III. A is on Bench I, so F and B are on Bench II.","A, D and E are left for Bench I. A and E are boys, so D must be a girl to give Bench I a girl.","Girls for sure: B, C and D. Nothing says whether G is a boy or a girl, so there are 3 or 4 girls."],
-read:"Each box is a bench. ♀ marks a girl, ♂ marks a boy, and ? means the clues do not say.",
-trap:"Guessing G’s gender. The clues never tell us, so the number of girls can be 3 or 4.",
-ai:"Like grouping customers into segments under rules: some labels are known, and a missing label stays uncertain instead of being guessed.",
-tip:"Start with the clue that fixes a whole group (“sits with only B”), then use the rules (at least one girl per bench) to find the missing genders."},
-{t:"Two facing lines",ty:"rows",title:"Puzzle 2 · Five men and five ladies in two lines",setup:"Five men A, B, C, D and E sit in a line facing South. Five ladies M, N, O, P and Q sit in a parallel line facing North, so the lines face each other. A person facing South has East on their left. A person facing North has West on their left. “Diagonally opposite” means the opposite corners of the two lines.",
-row1:["C","E","D","B","A"],row2:["M","O","P","Q","N"],
-clues:["B sits just next to the left of D, and opposite Q.","C and N sit diagonally opposite each other.","E sits opposite O, who sits just next to the right of M.","P sits just to the left of Q, and opposite D.","M sits at one end of the line."],
-steps:["Ladies face North, so their right is East. O is just right of M and M is at an end, so M is at the West end (Seat 1) and O is in Seat 2.","E is opposite O, so E is in Seat 2 of the men’s line.","C and N are at opposite corners. M already holds the West corner of the ladies’ line, so N must be at the East end (Seat 5), and C at the West end of the men’s line (Seat 1).","P and Q take Seats 3 and 4. P is just left of Q, and ladies facing North have West on their left, so P is Seat 3 and Q is Seat 4.","D is opposite P (Seat 3) and B is opposite Q (Seat 4). Men face South, so B is just left of D, as the clue says. A takes the last seat, Seat 5."],
-read:"Men are on top facing South, ladies at the bottom facing North, and West is on the left of the map. Dashed lines join people who sit opposite each other.",
-trap:"Mixing up left and right between the two lines. Facing South, left is East. Facing North, left is West.",
-ai:"Like matching two tables by position: each man is paired with one lady by seat number, and a direction rule decides which side is “left”.",
-tip:"Draw both lines with West on the left and write down which way each line faces before using left and right."},
-{t:"Photo bench",ty:"line",title:"Puzzle 3 · Five girls on a bench",setup:"Five girls Seema, Rani, Bindu, Mary and Reeta sit on a bench to be photographed. Left and right are as you see them in the photograph.",
-people:["Bindu","Seema","Rani","Reeta","Mary"],head:"Photograph view",ll:"◀ Left",rr:"Right ▶",
-clues:["Seema is to the left of Rani and to the right of Bindu.","Mary is to the right of Rani.","Reeta is between Rani and Mary."],
-steps:["Seema is right of Bindu and left of Rani, so the order is Bindu, Seema, Rani.","Mary is right of Rani and Reeta is between them, so the order is Rani, Reeta, Mary.","Join the two chains at Rani: Bindu, Seema, Rani, Reeta, Mary."],
-read:"Seats run left to right as seen in the photograph. The highlighted seats are the people used in this question.",
-trap:"Mixing up sides. Here left and right are as seen in the photograph, so keep one viewpoint for all the clues.",
-ai:"Like sorting a list from pairwise comparisons: a few “comes before” rules are enough to rebuild the full order.",
-tip:"Write a short chain of names for each clue, then merge the chains at the name they share."}
+{t:"Table",ty:"table",title:"Set 1 · Store sales, 2024 and 2025",setup:"The table shows the sales of four stores in lakh rupees (₹ lakh) for two years.",head:["Store","2024","2025"],rows:[["Alpha",120,150],["Beta",90,105],["Gamma",140,126],["Delta",80,120],["Total",430,501]],
+steps:["Total 2025 = 150 + 105 + 126 + 120 = 501 lakh.","Alpha grew by 30 on a base of 120, which is 25%. Beta grew by 15 on 90, about 16.7%. Gamma fell by 14 on 140, which is −10%. Delta grew by 40 on 80, which is 50%, the highest.","Gamma fell from 140 to 126, a fall of 14. As a percentage that is 14 ÷ 140 × 100 = 10%.","Average of Alpha and Beta in 2025 = (150 + 105) ÷ 2 = 127.5 lakh.","Ratio of Alpha to Delta in 2025 = 150 : 120. Dividing both by 30 gives 5 : 4."],
+read:"Each row is a store and each column is a year. Values are in ₹ lakh. The Total row adds all four stores, and highlighted rows are the ones the question uses.",
+trap:"Calculating percentage change against the wrong year. Growth or fall is always measured against the base year, which is 2024 here.",
+ai:"Like a dashboard that compares the same metric across entities and periods. The analyst reads the units first, then checks each number before comparing.",
+tip:"Write the units first, then compute the difference or percentage change against the base value only."},
+{t:"Bar graph",ty:"bar",title:"Set 2 · Monthly sales of one product",setup:"The bar graph shows units sold of one product each month from January to June, in thousand units.",labels:["Jan","Feb","Mar","Apr","May","Jun"],vals:[40,55,70,60,85,50],
+steps:["The tallest bar is May at 85 thousand units.","Total = 40 + 55 + 70 + 60 + 85 + 50 = 360. Average = 360 ÷ 6 = 60 thousand units.","May minus February = 85 − 55 = 30 thousand units.","January to March: 70 − 40 = 30. As a percentage, 30 ÷ 40 × 100 = 75%."],
+read:"Each bar is one month, and its height is the sales in thousand units. Highlighted bars are the months the question uses.",
+trap:"Reading the bar height from the wrong axis point, or treating the average as the total. Always divide the total by the number of months.",
+ai:"Like reading a time series: spot the peak, compare two points, then summarise the whole period with one average.",
+tip:"Write down each bar value before doing any arithmetic, then state the formula you are using."},
+{t:"Table",ty:"table",title:"Set 3 · Students and passes by department",setup:"The table shows the number of boys, girls and students who passed in each of four departments.",head:["Department","Boys","Girls","Passed"],rows:[["BBA",180,120,240],["BCom",150,170,260],["BA",90,110,150],["BSc",120,80,170],["Total",540,480,820]],
+steps:["Students in each department = boys + girls: BBA 300, BCom 320, BA 200, BSc 200. Total = 1020.","Pass percentages: BBA 240 ÷ 300 = 80%, BCom 260 ÷ 320 = 81.25%, BA 150 ÷ 200 = 75%, BSc 170 ÷ 200 = 85%.","Total girls = 480 and total boys = 540. Ratio 480 : 540 divided by 60 gives 8 : 9.","BCom has 320 students and BA has 200, a difference of 120."],
+read:"Each row is a department. Boys, girls and passed students are counts. The Total row adds all departments, and highlighted rows are the ones the question uses.",
+trap:"Comparing passed students with boys or girls instead of the total students in that department. Pass percentage needs the department's own total.",
+ai:"Like grouping records by category and computing rates per group, so that large and small groups can be compared fairly.",
+tip:"Build the department totals first, then calculate each rate or ratio from those totals."}
 ];
 const Q=[
-{p:0,q:"How many girls are there among these 7 students?",o:["3","3 or 4","4","Data inadequate"],a:1,hl:["B","C","D","G"],why:"B, C and D must be girls. G’s gender is not given, so there are either 3 or 4 girls."},
-{p:0,q:"Which of these is the group of girls?",o:["B, A, C","B, F, C","B, C, D","C, D, F"],a:2,hl:["B","C","D"],why:"A and F are boys, so options with A or F are out. B, C and D are the girls."},
-{p:0,q:"Who sits with C?",o:["B","D","G","E"],a:2,hl:["C","G"],why:"C cannot sit with A, E or D, and B sits only with F. That leaves G, who is on Bench III with C."},
-{p:0,q:"On which bench do three students sit?",o:["Bench I","Bench II","Bench III","Bench I or II"],a:0,hl:["A","D","E"],why:"Bench I has A, D and E. Bench II has F and B, and Bench III has C and G."},
-{p:1,q:"Who sits third to the right of O?",o:["Q","N","M","Data inadequate"],a:1,hl:["O","P","Q","N"],why:"O faces North, so right is East. Going East from O: P is first, Q is second and N is third."},
-{p:1,q:"Suppose B takes E’s seat, E takes Q’s seat and Q takes B’s seat. Who then sits second to the left of the person opposite O?",o:["Q","P","E","D"],a:0,hl:["B","D","Q","O"],why:"The men’s line becomes C, B, D, Q, A. Opposite O (Seat 2) is now B. B faces South, so left is East: D is first and Q is second."},
-{p:1,q:"Which pair sits at diagonally opposite corners?",o:["E and Q","B and O","A and N","A and M"],a:3,hl:["A","M"],why:"A is at the East end of the men’s line and M is at the West end of the ladies’ line, which are opposite corners. A and N are directly opposite, and E, Q, B and O are not at corners."},
-{p:1,q:"Now suppose O and P, A and E, and B and Q swap seats. In the new arrangement, who is second to the right of the person opposite the one who sits second to the right of P?",o:["D","A","E","O"],a:1,hl:["P","B","Q","D","A"],why:"After the swaps, men: C, A, D, Q, E and ladies: M, P, O, B, N. P faces North, so right is East: O is first and B is second. Opposite B is Q. Q faces South, so right is West: D is first and A is second."},
-{p:1,q:"In the original arrangement, who sits directly opposite N?",o:["B","A","C","D"],a:1,hl:["N","A"],why:"N is at the East end of the ladies’ line. The man opposite, in Seat 5, is A."},
-{p:2,q:"Who sits immediately to the right of Reeta?",o:["Bindu","Rani","Mary","Seema"],a:2,hl:["Reeta","Mary"],why:"The order is Bindu, Seema, Rani, Reeta, Mary, so Mary is immediately right of Reeta."},
-{p:2,q:"Who is in the middle of the photograph?",o:["Bindu","Rani","Reeta","Seema"],a:1,hl:["Rani"],why:"With five girls, the middle seat is the third one, which is Rani."},
-{p:2,q:"Who is second from the right?",o:["Mary","Rani","Reeta","Bindu"],a:2,hl:["Reeta","Mary"],why:"Mary is at the right end, and Reeta is next to her, so Reeta is second from the right."},
-{p:2,q:"Who is second from the left?",o:["Reeta","Mary","Bindu","Seema"],a:3,hl:["Bindu","Seema"],why:"Bindu is at the left end, and Seema is next to her, so Seema is second from the left."}
+{p:0,q:"What is the total sales of all four stores in 2025?",o:["480 lakh","501 lakh","512 lakh","495 lakh"],a:1,hl:["Total"],why:"150 + 105 + 126 + 120 = 501 lakh."},
+{p:0,q:"Which store had the highest percentage growth from 2024 to 2025?",o:["Alpha","Beta","Gamma","Delta"],a:3,hl:["Delta"],why:"Delta grew by 40 on a base of 80, which is 50%. Alpha grew 25%, Beta about 16.7%, and Gamma fell 10%."},
+{p:0,q:"By what percentage did Gamma's sales fall from 2024 to 2025?",o:["8%","10%","12%","14%"],a:1,hl:["Gamma"],why:"The fall is 14 lakh on a base of 140 lakh, which is 10%."},
+{p:0,q:"What is the average 2025 sales of Alpha and Beta?",o:["120 lakh","125 lakh","127.5 lakh","130 lakh"],a:2,hl:["Alpha","Beta"],why:"(150 + 105) ÷ 2 = 127.5 lakh."},
+{p:0,q:"What is the 2025 sales ratio of Alpha to Delta?",o:["4 : 5","5 : 4","3 : 4","6 : 5"],a:1,hl:["Alpha","Delta"],why:"150 : 120 simplifies to 5 : 4."},
+{p:1,q:"In which month were sales highest?",o:["March","April","May","June"],a:2,hl:["May"],why:"May's bar is the tallest at 85 thousand units."},
+{p:1,q:"What were the average monthly sales over the six months?",o:["55 thousand","60 thousand","65 thousand","70 thousand"],a:1,hl:[],why:"Total 360 thousand ÷ 6 months = 60 thousand units."},
+{p:1,q:"By how many thousand units did sales in May exceed sales in February?",o:["25","30","35","40"],a:1,hl:["Feb","May"],why:"85 − 55 = 30 thousand units."},
+{p:1,q:"What was the percentage increase in sales from January to March?",o:["50%","60%","75%","80%"],a:2,hl:["Jan","Mar"],why:"(70 − 40) ÷ 40 × 100 = 75%."},
+{p:2,q:"How many students are there in total across all four departments?",o:["980","1020","1040","1100"],a:1,hl:["Total"],why:"Boys 540 + girls 480 = 1020. Check: 300 + 320 + 200 + 200 = 1020."},
+{p:2,q:"Which department has the highest pass percentage?",o:["BBA","BCom","BA","BSc"],a:3,hl:["BSc"],why:"BSc passed 170 of 200, which is 85%. BCom is 81.25%, BBA 80%, and BA 75%."},
+{p:2,q:"What is the ratio of girls to boys across all departments?",o:["9 : 8","8 : 9","4 : 5","5 : 4"],a:1,hl:["Total"],why:"Girls 480 and boys 540. Dividing both by 60 gives 8 : 9."},
+{p:2,q:"How many more students are in BCom than in BA?",o:["100","110","120","130"],a:2,hl:["BCom","BA"],why:"BCom has 150 + 170 = 320 students and BA has 90 + 110 = 200, a difference of 120."}
 ];
 const N=Q.length;
 let cur=0,view="welcome",A,play=false,me={name:"",email:""},t0=0,secs=0,tmr=null,saved="",code="",isTeacher=false,warned=false,R=[],X=[],shown={},unsub=null,prev=null,showTbl=false,showEm=false;
-const fresh=()=>Q.map(()=>({sel:null,done:false,first:null,dia:false,exp:false}));
+const fresh=()=>Q.map(()=>({sel:null,done:false,first:null,exp:false}));
 A=fresh();
 const score=()=>A.filter(a=>a.first===true).length;
 const $=id=>document.getElementById(id);
-function box(x,y,w,h,t,on){return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="12" class="seat${on?" hl":""}"/><text x="${x+w/2}" y="${y+h/2+8}" text-anchor="middle" class="nm">${t}</text>`}
-function dia(pi,hl){const p=P[pi];let s="";
-if(p.ty==="bench"){s=`<svg viewBox="0 0 600 205" role="img" aria-label="Three benches with students">`;
-const g={A:"♂",B:"♀",C:"♀",D:"♀",E:"♂",F:"♂",G:"?"},nm=["I","II","III"];
-p.benches.forEach((b,i)=>{const x=10+i*198;s+=`<rect x="${x}" y="36" width="184" height="130" rx="16" fill="#17367266" stroke="#2E4A86" stroke-width="2"/><text x="${x+92}" y="26" text-anchor="middle" class="lb" style="font-size:16px">Bench ${nm[i]}</text>`;
-b.forEach((n,k)=>{const cx=x+92+(k-(b.length-1)/2)*56;s+=`<circle cx="${cx}" cy="86" r="25" class="seat${hl.includes(n)?" hl":""}"/><text x="${cx}" y="95" text-anchor="middle" class="nm">${n}</text><text x="${cx}" y="140" text-anchor="middle" class="lb" style="font-size:20px">${g[n]}</text>`})});
-s+=`<text x="300" y="195" text-anchor="middle" class="lb">♀ girl · ♂ boy · ? not stated in the clues</text></svg>`}
-else if(p.ty==="rows"){s=`<svg viewBox="0 0 600 270" role="img" aria-label="Two lines facing each other"><text x="20" y="26" class="lb">Men face South ▼</text><text x="20" y="262" class="lb">Ladies face North ▲</text><text x="580" y="26" text-anchor="end" class="lb">West ◀ ▶ East</text>`;
-for(let i=0;i<5;i++){const a=p.row1[i],b=p.row2[i],x=20+i*112;
-s+=`<line x1="${x+48}" y1="104" x2="${x+48}" y2="166" class="lk${hl.includes(a)&&hl.includes(b)?" hl":""}"/>`+box(x,40,96,62,a,hl.includes(a))+box(x,168,96,62,b,hl.includes(b))+`<text x="${x+48}" y="140" text-anchor="middle" class="lb" style="font-size:12px">Seat ${i+1}</text>`}
-s+="</svg>"}
-else{const n=p.people.length,w=90,st=110,x0=(600-(n*st-(st-w)))/2;
-s=`<svg viewBox="0 0 600 200" role="img" aria-label="Row of seats"><text x="300" y="24" text-anchor="middle" class="lb">${p.head}</text>`;
-p.people.forEach((nm,i)=>{s+=box(x0+i*st,60,w,64,nm,hl.includes(nm))+`<text x="${x0+i*st+w/2}" y="148" text-anchor="middle" class="lb">Seat ${i+1}</text>`});
-s+=`<text x="25" y="186" class="lb">${p.ll}</text><text x="575" y="186" text-anchor="end" class="lb">${p.rr}</text></svg>`}
-return s}
-function puzzleCard(pi){const p=P[pi];return `<div class="card"><span class="chip">${p.t}</span><h2 style="margin-top:8px">${p.title}</h2><p class="mut" style="margin:0">${p.setup}</p><h3>Clues</h3><ol class="cl">${p.clues.map(c=>`<li>${c}</li>`).join("")}</ol></div>`}
+function table(p,hl){return `<table><tr>${p.head.map(h=>`<th>${h}</th>`).join("")}</tr>${p.rows.map(r=>`<tr style="${hl.includes(r[0])?"background:#4a2a14;font-weight:700":""}">${r.map(c=>`<td>${c}</td>`).join("")}</tr>`).join("")}</table>`}
+function bars(p,hl){const W=600,H=280,pd=50,n=p.vals.length,mx=Math.max(...p.vals)*1.15,slot=(W-2*pd)/n,bw=slot*.6;
+let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${p.title}"><text x="${W/2}" y="22" text-anchor="middle" class="nm" style="font-size:16px">${p.title}</text><line x1="${pd}" y1="${H-40}" x2="${W-pd}" y2="${H-40}" stroke="#2E4A86" stroke-width="2"/>`;
+p.vals.forEach((v,i)=>{const h=v/mx*(H-90),x=pd+i*slot+(slot-bw)/2,y=H-40-h,on=hl.includes(p.labels[i]);
+s+=`<rect x="${x}" y="${y}" width="${bw}" height="${h}" rx="6" fill="${on?"#FFC857":"#FF6B1A"}"/><text x="${x+bw/2}" y="${y-8}" text-anchor="middle" class="nm" style="font-size:16px">${v}</text><text x="${x+bw/2}" y="${H-16}" text-anchor="middle" class="lb" style="font-size:15px">${p.labels[i]}</text>`});
+return s+"</svg>"}
+function dia(pi,hl){const p=P[pi];return p.ty==="bar"?bars(p,hl):`<div style="overflow-x:auto">${table(p,hl)}</div>`}
+function puzzleCard(pi,hl=[]){const p=P[pi];return `<div class="card"><span class="chip">${p.t}</span><h2 style="margin-top:8px">${p.title}</h2><p class="mut" style="margin:0">${p.setup}</p><div style="margin-top:12px">${dia(pi,hl)}</div></div>`}
 function explain(i){const q=Q[i],p=P[q.p];return `<div class="card" style="border-color:var(--v)"><h2>Detailed explanation</h2>
 <h3>1. Correct answer</h3><p style="margin:0">Option ${q.a+1}: <b>${q.o[q.a]}</b></p>
-<h3>2. Step-by-step seating</h3><ol class="cl">${p.steps.map(s=>`<li>${s}</li>`).join("")}</ol>
+<h3>2. Step-by-step working</h3><ol class="cl">${p.steps.map(s=>`<li>${s}</li>`).join("")}</ol>
 <h3>3. Why this answer</h3><p style="margin:0">${q.why}</p>
-<h3>4. Reading the diagram</h3><p style="margin:0">${p.read}</p>
+<h3>4. Reading the data</h3><p style="margin:0">${p.read}</p>
 <h3>5. Common trap</h3><p style="margin:0">${p.trap}</p>
 <h3>6. AI connection</h3><p style="margin:0">${p.ai}</p></div>`}
 function render(){const app=$("app");if(extra())return;$("hud").hidden=view!=="quiz";
-if(view==="welcome"){app.innerHTML=`<div class="card"><h2>Welcome, future AI leader</h2><p class="mut">Solve 3 seating puzzles (13 questions). Every question has a seating diagram and a full explanation, so you learn the method instead of guessing.</p>
-<div class="grid">${P.map((p,i)=>`<div class="card" style="margin:0;background:var(--card2)"><span class="chip">${p.t}</span><p style="margin:8px 0 0">${["7 students on 3 benches: work out who sits where.","5 men and 5 ladies in two lines facing each other.","5 girls sitting on a bench for a photograph."][i]}</p></div>`).join("")}</div>
-<h3>Rules to remember</h3><ol class="cl"><li>In two facing lines, a person facing South has East on their left, and a person facing North has West on their left.</li><li>“Diagonally opposite” means the opposite corners of the two lines.</li><li>In a photograph, left and right are as you see them in the picture.</li><li>Read every clue carefully: words like “only”, “just next” and “between” matter.</li></ol>
+if(view==="welcome"){app.innerHTML=`<div class="card"><h2>Welcome, future analyst</h2><p class="mut">Solve 3 data sets (13 questions). Every question has its data shown and a full explanation, so you learn the method instead of guessing.</p>
+<div class="grid">${P.map((p,i)=>`<div class="card" style="margin:0;background:var(--card2)"><span class="chip">${p.t}</span><p style="margin:8px 0 0">${["Store sales for two years: totals, growth and ratios.","Monthly sales: finding the peak, the average and changes.","Students and passes by department: totals, rates and ratios."][i]}</p></div>`).join("")}</div>
+<h3>Rules to remember</h3><ol class="cl"><li>Read the title and units first: lakh, thousand, or percent.</li><li>Percentage change = (new − old) ÷ old × 100, measured against the base value.</li><li>Average = sum of values ÷ number of values.</li><li>Ratios simplify like fractions: divide both sides by the same number.</li></ol>
 <div class="row"><button class="pri" onclick="enter()">🏆 Play: Class Challenge</button><button onclick="start()">Practice Mode</button>${isTeacher?`<button onclick="dash()">👩‍🏫 Teacher Dashboard</button>`:""}</div></div>`;return}
 if(view==="quiz"){const q=Q[cur],a=A[cur];
 $("qn").textContent=`Question ${cur+1} of ${N}`;$("sc").textContent=`Score: ${score()}`;$("pb").style.width=((cur+1)/N*100)+"%";
-let h=puzzleCard(q.p)+`<div class="card"><h2>Q${cur+1}. ${q.q}</h2>`+q.o.map((t,k)=>`<button class="op ${a.done?(k===q.a?"ok":(k===a.sel?"bad":"")):(a.sel===k?"sel":"")}" onclick="pick(${k})" ${a.done?"disabled":""} aria-pressed="${a.sel===k}"><b>${L[k]}</b><span>${t}</span></button>`).join("");
+let h=puzzleCard(q.p,a.done?q.hl:[])+`<div class="card"><h2>Q${cur+1}. ${q.q}</h2>`+q.o.map((t,k)=>`<button class="op ${a.done?(k===q.a?"ok":(k===a.sel?"bad":"")):(a.sel===k?"sel":"")}" onclick="pick(${k})" ${a.done?"disabled":""} aria-pressed="${a.sel===k}"><b>${L[k]}</b><span>${t}</span></button>`).join("");
 if(a.done){const ok=a.sel===q.a;h+=`<div class="fb ${ok?"ok":"bad"}" role="status"><b>${ok?"✅ Correct!":"❌ Not quite."}</b> ${ok?"":`The answer is <b>${q.o[q.a]}</b>. `}${q.why}</div>`}
-h+=`<div class="row"><button class="pri" onclick="submit()" ${a.sel===null||a.done?"disabled":""}>Submit Answer</button><button onclick="tog('dia')" ${a.done?"":"disabled"}>${a.dia?"Hide":"Show"} Seating Diagram</button><button onclick="tog('exp')" ${a.done?"":"disabled"}>${a.exp?"Hide":"Show"} Detailed Explanation</button>${a.done?`<button onclick="retry()">Retry Question</button>`:""}</div>`;
+h+=`<div class="row"><button class="pri" onclick="submit()" ${a.sel===null||a.done?"disabled":""}>Submit Answer</button><button onclick="tog('exp')" ${a.done?"":"disabled"}>${a.exp?"Hide":"Show"} Detailed Explanation</button>${a.done?`<button onclick="retry()">Retry Question</button>`:""}</div>`;
 if(a.done)h+=`<p class="mut" style="margin:10px 0 0;font-size:14px">Retry is for practice. Your score counts your first attempt.</p>`;
 h+="</div>";
-if(a.dia)h+=`<div class="card"><h2>Seating diagram</h2>${dia(q.p,q.hl)}<p class="mut" style="margin:0;text-align:center;font-size:15px">${P[q.p].read}</p></div>`;
 if(a.exp)h+=explain(cur);
 h+=`<div class="row" style="justify-content:space-between"><button onclick="nav(-1)" ${cur===0?"disabled":""}>← Previous</button>${cur===N-1?`<button class="pri" onclick="finish()">See Results</button>`:`<button class="pri" onclick="nav(1)">Next →</button>`}</div>`;
 app.innerHTML=h;return}
-if(view==="results"){const s=score(),pct=Math.round(s/N*100),f=pct>=90?"Logic Master":pct>=70?"Strong Reasoner":pct>=50?"Logic in Progress":"Practice and Improve";
+if(view==="results"){const s=score(),pct=Math.round(s/N*100),f=pct>=90?"Data Master":pct>=70?"Strong Analyst":pct>=50?"Analysis in Progress":"Practice and Improve";
 const miss=[...new Set(Q.filter((q,i)=>A[i].first!==true).map(q=>q.p))];
 app.innerHTML=`<div class="card" style="text-align:center"><h2>Final results</h2><div class="big">${s}<span class="mut" style="font-size:28px">/${N}</span></div><p style="font-size:22px;margin:10px 0 0"><b>${pct}%</b> · ${N-s} incorrect</p>${play?playInfo():""}<p style="font-size:24px;font-weight:700;margin:8px 0;color:var(--c)">${f}</p>
-<div style="text-align:left"><h3>Your learning tip</h3><p style="margin:0">${miss.length?miss.map(i=>`<b>${P[i].t}:</b> ${P[i].tip}`).join("<br><br>"):"Perfect round! Next, try puzzles with more clues and mixed directions."}</p></div>
+<div style="text-align:left"><h3>Your learning tip</h3><p style="margin:0">${miss.length?miss.map(i=>`<b>${P[i].t}:</b> ${P[i].tip}`).join("<br><br>"):"Perfect round! Next, try data sets with more categories and mixed units."}</p></div>
 <div class="row" style="justify-content:center"><button class="pri" onclick="view='review';render();scrollTo(0,0)">Review All Answers</button>${play?"":`<button onclick="restart()">Retry Quiz</button>`}</div></div>`;return}
 if(view==="review"){let h=`<div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Review all answers</h2><div class="row" style="margin:0"><button onclick="view='results';render();scrollTo(0,0)">← Results</button>${play?"":`<button class="pri" onclick="restart()">Retry Quiz</button>`}</div></div>`;
-Q.forEach((q,i)=>{const a=A[i],ok=a.first===true;h+=`<div class="card"><span class="chip">${P[q.p].t}</span> <span class="chip" style="border-color:${ok?"var(--ok)":"var(--bad)"}">${ok?"Correct":"Missed"}</span><h2 style="margin-top:8px">Q${i+1}. ${q.q}</h2><p style="margin:0"><b>Correct answer:</b> ${q.o[q.a]}</p><p class="mut" style="margin:4px 0 0">${q.why}</p>${dia(q.p,q.hl)}</div>`});
+Q.forEach((q,i)=>{const a=A[i],ok=a.first===true;h+=`<div class="card"><span class="chip">${P[q.p].t}</span> <span class="chip" style="border-color:${ok?"var(--ok)":"var(--bad)"}">${ok?"Correct":"Missed"}</span><h2 style="margin-top:8px">Q${i+1}. ${q.q}</h2><p style="margin:0"><b>Correct answer:</b> ${q.o[q.a]}</p><p class="mut" style="margin:4px 0 0">${q.why}</p><div style="margin-top:10px">${dia(q.p,q.hl)}</div></div>`});
 app.innerHTML=h}}
 function start(){play=false;view="quiz";render();scrollTo(0,0)}
 function pick(k){if(A[cur].done)return;A[cur].sel=k;render()}
 function submit(){const a=A[cur];if(a.sel===null||a.done)return;a.done=true;if(a.first===null)a.first=(a.sel===Q[cur].a);render()}
-function retry(){const a=A[cur];a.sel=null;a.done=false;a.dia=false;a.exp=false;render()}
+function retry(){const a=A[cur];a.sel=null;a.done=false;a.exp=false;render()}
 function tog(k){A[cur][k]=!A[cur][k];render()}
 function nav(d){cur=Math.max(0,Math.min(N-1,cur+d));render();scrollTo(0,0)}
 function finish(){view="results";render();scrollTo(0,0)}
@@ -167,7 +151,7 @@ h+=`<div class="row" style="justify-content:space-between"><button onclick="nav(
 $("app").innerHTML=h}
 function jump(i){cur=i;render();scrollTo(0,0)}
 async function enter(){view="enter";render();
-try{const db=await claude.use("db"),u=await claude.use("user"),id=u&&await u.id();if(db&&id){const d=await db.doc("data/users/"+id+"/attempt_r3").get();if(d.exists&&view==="enter"){prev=d.data();view="already";render()}}}catch(e){}}
+try{const db=await claude.use("db"),u=await claude.use("user"),id=u&&await u.id();if(db&&id){const d=await db.doc("data/users/"+id+"/attempt_di1").get();if(d.exists&&view==="enter"){prev=d.data();view="already";render()}}}catch(e){}}
 function begin(){const n=$("nm").value.trim(),e=$("em").value.trim();me={name:n,email:e};
 if(n.length<2){$("er").textContent="Please enter your full name.";return}
 if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)){$("er").textContent="Please enter a valid email ID.";return}
@@ -178,7 +162,7 @@ secs=el();clearInterval(tmr);A.forEach((x,i)=>{x.done=true;x.first=x.sel===Q[i].
 async function save(){const sc=score(),d={name:me.name,email:me.email,score:sc,secs,at:Date.now(),ans:A.map(x=>x.sel)};
 code="SLL1."+btoa(unescape(encodeURIComponent(JSON.stringify({n:d.name,e:d.email,s:sc,t:secs,a:d.at}))));
 try{const db=await claude.use("db"),u=await claude.use("user"),id=u&&await u.id();if(!db||!id)throw 0;
-await db.doc("results3/"+id).set(d);await db.doc("data/users/"+id+"/attempt_r3").set({name:d.name,score:sc,secs});saved="ok"}catch(e){saved="fail"}
+await db.doc("results_di1/"+id).set(d);await db.doc("data/users/"+id+"/attempt_di1").set({name:d.name,score:sc,secs});saved="ok"}catch(e){saved="fail"}
 if(view==="results")render()}
 function playInfo(){return `<p style="font-size:20px;margin:6px 0">⏱ Time: <b>${fmt(secs)}</b> · ${esc(me.name)}</p>`+(saved==="ok"?`<div class="fb ok">✅ Your result is submitted. Wait for your teacher’s announcement!</div>`:saved==="pending"?`<div class="fb ok">Sending your result…</div>`:`<div class="fb bad" style="text-align:left">⚠️ Automatic submit is not available for your account. Copy this code and send it to your teacher on WhatsApp or email:<textarea id="cd" readonly rows="3" style="margin-top:8px;font:13px monospace" onclick="this.select()">${code}</textarea><div class="row"><button onclick="cp()">Copy code</button></div></div>`)}
 function cp(){const t=$("cd");t.select();try{navigator.clipboard.writeText(t.value)}catch(e){document.execCommand("copy")}}
@@ -186,7 +170,7 @@ const rank=l=>l.slice().sort((a,b)=>b.score-a.score||a.secs-b.secs||a.at-b.at);
 async function dash(){view="dash";shown={};$("hud").hidden=true;
 $("app").innerHTML=`<div class="row" style="justify-content:space-between;align-items:center;margin:0"><h2 style="margin:0">👩‍🏫 Teacher Dashboard</h2><button onclick="view='welcome';render()">← Back</button></div><div id="dyn"></div><div class="card"><h3 style="margin-top:0">Add result codes</h3><p class="mut" style="margin:0 0 8px">For students who could not auto-submit: paste the WhatsApp or email text containing their codes (they start with SLL1.).</p><textarea id="cds" rows="3" style="max-width:none"></textarea><div class="row"><button onclick="addCodes()">Add codes</button></div></div>`;
 drawDash();
-if(!unsub){try{const db=await claude.use("db");if(db)unsub=db.collection("results3").onSnapshot(sn=>{R=sn.docs.map(d=>d.data());if(view==="dash")drawDash()},e=>{})}catch(e){}}}
+if(!unsub){try{const db=await claude.use("db");if(db)unsub=db.collection("results_di1").onSnapshot(sn=>{R=sn.docs.map(d=>d.data());if(view==="dash")drawDash()},e=>{})}catch(e){}}}
 function addCodes(){const t=$("cds").value,re=/SLL1\.([A-Za-z0-9+\/=]+)/g;let m;
 while((m=re.exec(t))){try{const o=JSON.parse(decodeURIComponent(escape(atob(m[1]))));if(!X.some(x=>x.email===o.e&&x.at===o.a))X.push({name:o.n,email:o.e,score:o.s,secs:o.t,at:o.a})}catch(e){}}
 $("cds").value="";drawDash()}
