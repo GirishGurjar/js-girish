@@ -1,192 +1,373 @@
-<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Data Interpretation Lab: Think Like an Analyst</title>
-<style>
-:root{--bg:#0A1F44;--card:#102A5C;--card2:#173672;--tx:#F4F7FF;--mut:#A9B8DA;--b:#FF6B1A;--v:#FF9A3D;--c:#FFC857;--ok:#34d399;--bad:#f87171;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-*{box-sizing:border-box}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
-body{margin:0;background:radial-gradient(1000px 500px at 15% -10%,#FF6B1A22,transparent),var(--bg);color:var(--tx);font:17px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
-.wrap{max-width:920px;margin:0 auto;padding:16px}
-h1{font-size:clamp(24px,5vw,38px);margin:8px 0 4px;line-height:1.15}
-h1 span{background:linear-gradient(90deg,var(--b),var(--v),var(--c));-webkit-background-clip:text;background-clip:text;color:transparent}
-h2{font-size:22px;margin:0 0 8px}h3{font-size:17px;margin:14px 0 4px;color:var(--c)}
-.card{background:var(--card);border:1px solid #2E4A86;border-radius:18px;padding:18px;margin:14px 0}
-.mut{color:var(--mut)}
-.chip{display:inline-block;padding:2px 12px;border-radius:99px;background:var(--card2);border:1px solid var(--v);color:#FFD7B0;font-size:14px;font-weight:600}
-button{font:inherit;cursor:pointer;border-radius:12px;border:1px solid var(--b);background:var(--card2);color:var(--tx);padding:10px 16px;min-height:44px}
-button:hover:not(:disabled){background:#21448C}
-button:disabled{opacity:.4;cursor:not-allowed}
-button.pri{background:linear-gradient(90deg,var(--b),var(--v));border:0;font-weight:700;color:#0A1F44}
-:focus-visible{outline:3px solid var(--c);outline-offset:2px}
-.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
-.bar{height:10px;background:var(--card2);border-radius:9px;overflow:hidden}
-.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--b),var(--c));transition:width .3s}
-.hud{display:flex;justify-content:space-between;gap:10px;margin:8px 0 6px;font-weight:600}
-.op{display:flex;gap:12px;align-items:center;width:100%;text-align:left;margin:8px 0;font-size:18px}
-.op b{display:grid;place-items:center;min-width:30px;height:30px;border-radius:50%;background:var(--bg);border:1px solid var(--b)}
-.op.sel{border-color:var(--c);background:#4a2a14}.op.ok{border-color:var(--ok);background:#0f3a2e}.op.bad{border-color:var(--bad);background:#40191f}
-.op:disabled{opacity:1;cursor:default}
-ol.cl{margin:6px 0 0;padding-left:22px}ol.cl li{margin:4px 0}
-.fb{padding:12px;border-radius:12px;margin-top:12px}.fb.ok{background:#0f3a2e;border:1px solid var(--ok)}.fb.bad{background:#40191f;border:1px solid var(--bad)}
-svg{width:100%;height:auto;max-width:640px;display:block;margin:8px auto}
-.lb{fill:#9fb0d3;font:14px system-ui}
-.nm{fill:#F4F7FF;font:700 22px system-ui}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
-.big{font-size:56px;font-weight:800;line-height:1}
-input,textarea{font:inherit;width:100%;max-width:440px;padding:10px 12px;border-radius:10px;border:1px solid var(--b);background:var(--bg);color:var(--tx)}
-label{font-weight:600}.brand{font-weight:800;letter-spacing:.18em;color:var(--c);font-size:14px;margin-top:6px}.brand span{font-weight:600;color:var(--mut)}
-table{width:100%;border-collapse:collapse;min-width:300px}th,td{padding:8px;border-bottom:1px solid #2E4A86;text-align:left}
-@media(max-width:520px){.wrap{padding:10px}.card{padding:14px}.op{font-size:16px}}
-</style></head><body>
-<div class="wrap">
-<div class="brand">STRIDE <span>SCHOOL OF BUSINESS</span></div><h1>Data Interpretation Lab: <span>Think Like an Analyst</span></h1>
-<div id="hud" hidden><div class="hud"><span id="qn"></span><span id="sc"></span></div><div class="bar"><i id="pb"></i></div></div>
-<main id="app"></main>
-</div>
-<script>
-const L=["1","2","3","4"];
-const P=[
-{t:"Table",ty:"table",title:"Set 1 · Store sales, 2024 and 2025",setup:"The table shows the sales of four stores in lakh rupees (₹ lakh) for two years.",head:["Store","2024","2025"],rows:[["Alpha",120,150],["Beta",90,105],["Gamma",140,126],["Delta",80,120],["Total",430,501]],
-steps:["Total 2025 = 150 + 105 + 126 + 120 = 501 lakh.","Alpha grew by 30 on a base of 120, which is 25%. Beta grew by 15 on 90, about 16.7%. Gamma fell by 14 on 140, which is −10%. Delta grew by 40 on 80, which is 50%, the highest.","Gamma fell from 140 to 126, a fall of 14. As a percentage that is 14 ÷ 140 × 100 = 10%.","Average of Alpha and Beta in 2025 = (150 + 105) ÷ 2 = 127.5 lakh.","Ratio of Alpha to Delta in 2025 = 150 : 120. Dividing both by 30 gives 5 : 4."],
-read:"Each row is a store and each column is a year. Values are in ₹ lakh. The Total row adds all four stores, and highlighted rows are the ones the question uses.",
-trap:"Calculating percentage change against the wrong year. Growth or fall is always measured against the base year, which is 2024 here.",
-ai:"Like a dashboard that compares the same metric across entities and periods. The analyst reads the units first, then checks each number before comparing.",
-tip:"Write the units first, then compute the difference or percentage change against the base value only."},
-{t:"Bar graph",ty:"bar",title:"Set 2 · Monthly sales of one product",setup:"The bar graph shows units sold of one product each month from January to June, in thousand units.",labels:["Jan","Feb","Mar","Apr","May","Jun"],vals:[40,55,70,60,85,50],
-steps:["The tallest bar is May at 85 thousand units.","Total = 40 + 55 + 70 + 60 + 85 + 50 = 360. Average = 360 ÷ 6 = 60 thousand units.","May minus February = 85 − 55 = 30 thousand units.","January to March: 70 − 40 = 30. As a percentage, 30 ÷ 40 × 100 = 75%."],
-read:"Each bar is one month, and its height is the sales in thousand units. Highlighted bars are the months the question uses.",
-trap:"Reading the bar height from the wrong axis point, or treating the average as the total. Always divide the total by the number of months.",
-ai:"Like reading a time series: spot the peak, compare two points, then summarise the whole period with one average.",
-tip:"Write down each bar value before doing any arithmetic, then state the formula you are using."},
-{t:"Table",ty:"table",title:"Set 3 · Students and passes by department",setup:"The table shows the number of boys, girls and students who passed in each of four departments.",head:["Department","Boys","Girls","Passed"],rows:[["BBA",180,120,240],["BCom",150,170,260],["BA",90,110,150],["BSc",120,80,170],["Total",540,480,820]],
-steps:["Students in each department = boys + girls: BBA 300, BCom 320, BA 200, BSc 200. Total = 1020.","Pass percentages: BBA 240 ÷ 300 = 80%, BCom 260 ÷ 320 = 81.25%, BA 150 ÷ 200 = 75%, BSc 170 ÷ 200 = 85%.","Total girls = 480 and total boys = 540. Ratio 480 : 540 divided by 60 gives 8 : 9.","BCom has 320 students and BA has 200, a difference of 120."],
-read:"Each row is a department. Boys, girls and passed students are counts. The Total row adds all departments, and highlighted rows are the ones the question uses.",
-trap:"Comparing passed students with boys or girls instead of the total students in that department. Pass percentage needs the department's own total.",
-ai:"Like grouping records by category and computing rates per group, so that large and small groups can be compared fairly.",
-tip:"Build the department totals first, then calculate each rate or ratio from those totals."}
-];
-const Q=[
-{p:0,q:"What is the total sales of all four stores in 2025?",o:["480 lakh","501 lakh","512 lakh","495 lakh"],a:1,hl:["Total"],why:"150 + 105 + 126 + 120 = 501 lakh."},
-{p:0,q:"Which store had the highest percentage growth from 2024 to 2025?",o:["Alpha","Beta","Gamma","Delta"],a:3,hl:["Delta"],why:"Delta grew by 40 on a base of 80, which is 50%. Alpha grew 25%, Beta about 16.7%, and Gamma fell 10%."},
-{p:0,q:"By what percentage did Gamma's sales fall from 2024 to 2025?",o:["8%","10%","12%","14%"],a:1,hl:["Gamma"],why:"The fall is 14 lakh on a base of 140 lakh, which is 10%."},
-{p:0,q:"What is the average 2025 sales of Alpha and Beta?",o:["120 lakh","125 lakh","127.5 lakh","130 lakh"],a:2,hl:["Alpha","Beta"],why:"(150 + 105) ÷ 2 = 127.5 lakh."},
-{p:0,q:"What is the 2025 sales ratio of Alpha to Delta?",o:["4 : 5","5 : 4","3 : 4","6 : 5"],a:1,hl:["Alpha","Delta"],why:"150 : 120 simplifies to 5 : 4."},
-{p:1,q:"In which month were sales highest?",o:["March","April","May","June"],a:2,hl:["May"],why:"May's bar is the tallest at 85 thousand units."},
-{p:1,q:"What were the average monthly sales over the six months?",o:["55 thousand","60 thousand","65 thousand","70 thousand"],a:1,hl:[],why:"Total 360 thousand ÷ 6 months = 60 thousand units."},
-{p:1,q:"By how many thousand units did sales in May exceed sales in February?",o:["25","30","35","40"],a:1,hl:["Feb","May"],why:"85 − 55 = 30 thousand units."},
-{p:1,q:"What was the percentage increase in sales from January to March?",o:["50%","60%","75%","80%"],a:2,hl:["Jan","Mar"],why:"(70 − 40) ÷ 40 × 100 = 75%."},
-{p:2,q:"How many students are there in total across all four departments?",o:["980","1020","1040","1100"],a:1,hl:["Total"],why:"Boys 540 + girls 480 = 1020. Check: 300 + 320 + 200 + 200 = 1020."},
-{p:2,q:"Which department has the highest pass percentage?",o:["BBA","BCom","BA","BSc"],a:3,hl:["BSc"],why:"BSc passed 170 of 200, which is 85%. BCom is 81.25%, BBA 80%, and BA 75%."},
-{p:2,q:"What is the ratio of girls to boys across all departments?",o:["9 : 8","8 : 9","4 : 5","5 : 4"],a:1,hl:["Total"],why:"Girls 480 and boys 540. Dividing both by 60 gives 8 : 9."},
-{p:2,q:"How many more students are in BCom than in BA?",o:["100","110","120","130"],a:2,hl:["BCom","BA"],why:"BCom has 150 + 170 = 320 students and BA has 90 + 110 = 200, a difference of 120."}
-];
-const N=Q.length;
-let cur=0,view="welcome",A,play=false,me={name:"",email:""},t0=0,secs=0,tmr=null,saved="",code="",isTeacher=false,warned=false,R=[],X=[],shown={},unsub=null,prev=null,showTbl=false,showEm=false;
-const fresh=()=>Q.map(()=>({sel:null,done:false,first:null,exp:false}));
-A=fresh();
-const score=()=>A.filter(a=>a.first===true).length;
-const $=id=>document.getElementById(id);
-function table(p,hl){return `<table><tr>${p.head.map(h=>`<th>${h}</th>`).join("")}</tr>${p.rows.map(r=>`<tr style="${hl.includes(r[0])?"background:#4a2a14;font-weight:700":""}">${r.map(c=>`<td>${c}</td>`).join("")}</tr>`).join("")}</table>`}
-function bars(p,hl){const W=600,H=280,pd=50,n=p.vals.length,mx=Math.max(...p.vals)*1.15,slot=(W-2*pd)/n,bw=slot*.6;
-let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${p.title}"><text x="${W/2}" y="22" text-anchor="middle" class="nm" style="font-size:16px">${p.title}</text><line x1="${pd}" y1="${H-40}" x2="${W-pd}" y2="${H-40}" stroke="#2E4A86" stroke-width="2"/>`;
-p.vals.forEach((v,i)=>{const h=v/mx*(H-90),x=pd+i*slot+(slot-bw)/2,y=H-40-h,on=hl.includes(p.labels[i]);
-s+=`<rect x="${x}" y="${y}" width="${bw}" height="${h}" rx="6" fill="${on?"#FFC857":"#FF6B1A"}"/><text x="${x+bw/2}" y="${y-8}" text-anchor="middle" class="nm" style="font-size:16px">${v}</text><text x="${x+bw/2}" y="${H-16}" text-anchor="middle" class="lb" style="font-size:15px">${p.labels[i]}</text>`});
-return s+"</svg>"}
-function dia(pi,hl){const p=P[pi];return p.ty==="bar"?bars(p,hl):`<div style="overflow-x:auto">${table(p,hl)}</div>`}
-function puzzleCard(pi,hl=[]){const p=P[pi];return `<div class="card"><span class="chip">${p.t}</span><h2 style="margin-top:8px">${p.title}</h2><p class="mut" style="margin:0">${p.setup}</p><div style="margin-top:12px">${dia(pi,hl)}</div></div>`}
-function explain(i){const q=Q[i],p=P[q.p];return `<div class="card" style="border-color:var(--v)"><h2>Detailed explanation</h2>
-<h3>1. Correct answer</h3><p style="margin:0">Option ${q.a+1}: <b>${q.o[q.a]}</b></p>
-<h3>2. Step-by-step working</h3><ol class="cl">${p.steps.map(s=>`<li>${s}</li>`).join("")}</ol>
-<h3>3. Why this answer</h3><p style="margin:0">${q.why}</p>
-<h3>4. Reading the data</h3><p style="margin:0">${p.read}</p>
-<h3>5. Common trap</h3><p style="margin:0">${p.trap}</p>
-<h3>6. AI connection</h3><p style="margin:0">${p.ai}</p></div>`}
-function render(){const app=$("app");if(extra())return;$("hud").hidden=view!=="quiz";
-if(view==="welcome"){app.innerHTML=`<div class="card"><h2>Welcome, future analyst</h2><p class="mut">Solve 3 data sets (13 questions). Every question has its data shown and a full explanation, so you learn the method instead of guessing.</p>
-<div class="grid">${P.map((p,i)=>`<div class="card" style="margin:0;background:var(--card2)"><span class="chip">${p.t}</span><p style="margin:8px 0 0">${["Store sales for two years: totals, growth and ratios.","Monthly sales: finding the peak, the average and changes.","Students and passes by department: totals, rates and ratios."][i]}</p></div>`).join("")}</div>
-<h3>Rules to remember</h3><ol class="cl"><li>Read the title and units first: lakh, thousand, or percent.</li><li>Percentage change = (new − old) ÷ old × 100, measured against the base value.</li><li>Average = sum of values ÷ number of values.</li><li>Ratios simplify like fractions: divide both sides by the same number.</li></ol>
-<div class="row"><button class="pri" onclick="enter()">🏆 Play: Class Challenge</button><button onclick="start()">Practice Mode</button>${isTeacher?`<button onclick="dash()">👩‍🏫 Teacher Dashboard</button>`:""}</div></div>`;return}
-if(view==="quiz"){const q=Q[cur],a=A[cur];
-$("qn").textContent=`Question ${cur+1} of ${N}`;$("sc").textContent=`Score: ${score()}`;$("pb").style.width=((cur+1)/N*100)+"%";
-let h=puzzleCard(q.p,a.done?q.hl:[])+`<div class="card"><h2>Q${cur+1}. ${q.q}</h2>`+q.o.map((t,k)=>`<button class="op ${a.done?(k===q.a?"ok":(k===a.sel?"bad":"")):(a.sel===k?"sel":"")}" onclick="pick(${k})" ${a.done?"disabled":""} aria-pressed="${a.sel===k}"><b>${L[k]}</b><span>${t}</span></button>`).join("");
-if(a.done){const ok=a.sel===q.a;h+=`<div class="fb ${ok?"ok":"bad"}" role="status"><b>${ok?"✅ Correct!":"❌ Not quite."}</b> ${ok?"":`The answer is <b>${q.o[q.a]}</b>. `}${q.why}</div>`}
-h+=`<div class="row"><button class="pri" onclick="submit()" ${a.sel===null||a.done?"disabled":""}>Submit Answer</button><button onclick="tog('exp')" ${a.done?"":"disabled"}>${a.exp?"Hide":"Show"} Detailed Explanation</button>${a.done?`<button onclick="retry()">Retry Question</button>`:""}</div>`;
-if(a.done)h+=`<p class="mut" style="margin:10px 0 0;font-size:14px">Retry is for practice. Your score counts your first attempt.</p>`;
-h+="</div>";
-if(a.exp)h+=explain(cur);
-h+=`<div class="row" style="justify-content:space-between"><button onclick="nav(-1)" ${cur===0?"disabled":""}>← Previous</button>${cur===N-1?`<button class="pri" onclick="finish()">See Results</button>`:`<button class="pri" onclick="nav(1)">Next →</button>`}</div>`;
-app.innerHTML=h;return}
-if(view==="results"){const s=score(),pct=Math.round(s/N*100),f=pct>=90?"Data Master":pct>=70?"Strong Analyst":pct>=50?"Analysis in Progress":"Practice and Improve";
-const miss=[...new Set(Q.filter((q,i)=>A[i].first!==true).map(q=>q.p))];
-app.innerHTML=`<div class="card" style="text-align:center"><h2>Final results</h2><div class="big">${s}<span class="mut" style="font-size:28px">/${N}</span></div><p style="font-size:22px;margin:10px 0 0"><b>${pct}%</b> · ${N-s} incorrect</p>${play?playInfo():""}<p style="font-size:24px;font-weight:700;margin:8px 0;color:var(--c)">${f}</p>
-<div style="text-align:left"><h3>Your learning tip</h3><p style="margin:0">${miss.length?miss.map(i=>`<b>${P[i].t}:</b> ${P[i].tip}`).join("<br><br>"):"Perfect round! Next, try data sets with more categories and mixed units."}</p></div>
-<div class="row" style="justify-content:center"><button class="pri" onclick="view='review';render();scrollTo(0,0)">Review All Answers</button>${play?"":`<button onclick="restart()">Retry Quiz</button>`}</div></div>`;return}
-if(view==="review"){let h=`<div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Review all answers</h2><div class="row" style="margin:0"><button onclick="view='results';render();scrollTo(0,0)">← Results</button>${play?"":`<button class="pri" onclick="restart()">Retry Quiz</button>`}</div></div>`;
-Q.forEach((q,i)=>{const a=A[i],ok=a.first===true;h+=`<div class="card"><span class="chip">${P[q.p].t}</span> <span class="chip" style="border-color:${ok?"var(--ok)":"var(--bad)"}">${ok?"Correct":"Missed"}</span><h2 style="margin-top:8px">Q${i+1}. ${q.q}</h2><p style="margin:0"><b>Correct answer:</b> ${q.o[q.a]}</p><p class="mut" style="margin:4px 0 0">${q.why}</p><div style="margin-top:10px">${dia(q.p,q.hl)}</div></div>`});
-app.innerHTML=h}}
-function start(){play=false;view="quiz";render();scrollTo(0,0)}
-function pick(k){if(A[cur].done)return;A[cur].sel=k;render()}
-function submit(){const a=A[cur];if(a.sel===null||a.done)return;a.done=true;if(a.first===null)a.first=(a.sel===Q[cur].a);render()}
-function retry(){const a=A[cur];a.sel=null;a.done=false;a.exp=false;render()}
-function tog(k){A[cur][k]=!A[cur][k];render()}
-function nav(d){cur=Math.max(0,Math.min(N-1,cur+d));render();scrollTo(0,0)}
-function finish(){view="results";render();scrollTo(0,0)}
-function restart(){A=fresh();cur=0;view="quiz";render();scrollTo(0,0)}
-const esc=t=>String(t).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
-const fmt=n=>Math.floor(n/60)+":"+String(n%60).padStart(2,"0");
-const el=()=>Math.round((Date.now()-t0)/1000);
-function extra(){const app=$("app");
-if(view==="enter"){$("hud").hidden=true;app.innerHTML=`<div class="card"><h2>🏆 Class Challenge</h2><p class="mut">Answer all ${N} questions, then submit. You get one attempt and no feedback until you submit. Your score and your time decide your rank, and the top 3 get the cheers!</p><label>Full name<br><input id="nm" autocomplete="name" maxlength="60" value="${esc(me.name)}"></label><br><br><label>Email ID<br><input id="em" type="email" autocomplete="email" maxlength="80" value="${esc(me.email)}"></label><p id="er" style="color:var(--bad);margin:8px 0 0" role="alert"></p><div class="row"><button class="pri" onclick="begin()">Start (timer begins)</button><button onclick="view='welcome';render()">Back</button></div></div>`;return true}
-if(view==="already"){$("hud").hidden=true;app.innerHTML=`<div class="card"><h2>You have already played</h2><p>${esc(prev.name||"")}, your result is with your teacher: <b>${prev.score}/${N}</b> in <b>${fmt(prev.secs)}</b>. Wait for the class announcement!</p><div class="row"><button onclick="view='welcome';render()">Back</button></div></div>`;return true}
-if(view==="play"){playView();return true}
-if(view==="dash")return true;
-return false}
-function playView(){const q=Q[cur],a=A[cur],n=A.filter(x=>x.sel!==null).length,un=N-n;
-$("hud").hidden=false;$("qn").textContent=`Question ${cur+1} of ${N} · ${n} answered`;$("sc").textContent="⏱ "+fmt(el());$("pb").style.width=(n/N*100)+"%";
-let h=puzzleCard(q.p)+`<div class="card"><h2>Q${cur+1}. ${q.q}</h2>`+q.o.map((t,k)=>`<button class="op ${a.sel===k?"sel":""}" onclick="pick(${k})" aria-pressed="${a.sel===k}"><b>${L[k]}</b><span>${t}</span></button>`).join("")+`<p class="mut" style="margin:8px 0 0;font-size:14px">You can change answers until you press Submit Quiz.</p></div>`;
-h+=`<div class="row" style="justify-content:center">${A.map((x,i)=>`<button onclick="jump(${i})" aria-label="Go to question ${i+1}" style="min-width:44px;padding:6px;${i===cur?"border-color:var(--c);":""}${x.sel!==null?"background:#4a2a14":""}">${i+1}</button>`).join("")}</div>`;
-if(warned&&un>0)h+=`<div class="fb bad" role="alert">${un} question${un>1?"s are":" is"} still unanswered and will count as wrong. Press Submit Quiz again to finish anyway.</div>`;
-h+=`<div class="row" style="justify-content:space-between"><button onclick="nav(-1)" ${cur===0?"disabled":""}>← Previous</button>${cur===N-1?"":`<button onclick="nav(1)">Next →</button>`}<button class="pri" onclick="submitPlay()">Submit Quiz</button></div>`;
-$("app").innerHTML=h}
-function jump(i){cur=i;render();scrollTo(0,0)}
-async function enter(){view="enter";render();
-try{const db=await claude.use("db"),u=await claude.use("user"),id=u&&await u.id();if(db&&id){const d=await db.doc("data/users/"+id+"/attempt_di1").get();if(d.exists&&view==="enter"){prev=d.data();view="already";render()}}}catch(e){}}
-function begin(){const n=$("nm").value.trim(),e=$("em").value.trim();me={name:n,email:e};
-if(n.length<2){$("er").textContent="Please enter your full name.";return}
-if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)){$("er").textContent="Please enter a valid email ID.";return}
-play=true;A=fresh();cur=0;warned=false;t0=Date.now();clearInterval(tmr);
-tmr=setInterval(()=>{if(view==="play")$("sc").textContent="⏱ "+fmt(el())},1000);view="play";render();scrollTo(0,0)}
-function submitPlay(){if(view!=="play")return;const un=A.filter(x=>x.sel===null).length;if(un>0&&!warned){warned=true;render();return}
-secs=el();clearInterval(tmr);A.forEach((x,i)=>{x.done=true;x.first=x.sel===Q[i].a});view="results";saved="pending";render();scrollTo(0,0);save()}
-async function save(){const sc=score(),d={name:me.name,email:me.email,score:sc,secs,at:Date.now(),ans:A.map(x=>x.sel)};
-code="SLL1."+btoa(unescape(encodeURIComponent(JSON.stringify({n:d.name,e:d.email,s:sc,t:secs,a:d.at}))));
-try{const db=await claude.use("db"),u=await claude.use("user"),id=u&&await u.id();if(!db||!id)throw 0;
-await db.doc("results_di1/"+id).set(d);await db.doc("data/users/"+id+"/attempt_di1").set({name:d.name,score:sc,secs});saved="ok"}catch(e){saved="fail"}
-if(view==="results")render()}
-function playInfo(){return `<p style="font-size:20px;margin:6px 0">⏱ Time: <b>${fmt(secs)}</b> · ${esc(me.name)}</p>`+(saved==="ok"?`<div class="fb ok">✅ Your result is submitted. Wait for your teacher’s announcement!</div>`:saved==="pending"?`<div class="fb ok">Sending your result…</div>`:`<div class="fb bad" style="text-align:left">⚠️ Automatic submit is not available for your account. Copy this code and send it to your teacher on WhatsApp or email:<textarea id="cd" readonly rows="3" style="margin-top:8px;font:13px monospace" onclick="this.select()">${code}</textarea><div class="row"><button onclick="cp()">Copy code</button></div></div>`)}
-function cp(){const t=$("cd");t.select();try{navigator.clipboard.writeText(t.value)}catch(e){document.execCommand("copy")}}
-const rank=l=>l.slice().sort((a,b)=>b.score-a.score||a.secs-b.secs||a.at-b.at);
-async function dash(){view="dash";shown={};$("hud").hidden=true;
-$("app").innerHTML=`<div class="row" style="justify-content:space-between;align-items:center;margin:0"><h2 style="margin:0">👩‍🏫 Teacher Dashboard</h2><button onclick="view='welcome';render()">← Back</button></div><div id="dyn"></div><div class="card"><h3 style="margin-top:0">Add result codes</h3><p class="mut" style="margin:0 0 8px">For students who could not auto-submit: paste the WhatsApp or email text containing their codes (they start with SLL1.).</p><textarea id="cds" rows="3" style="max-width:none"></textarea><div class="row"><button onclick="addCodes()">Add codes</button></div></div>`;
-drawDash();
-if(!unsub){try{const db=await claude.use("db");if(db)unsub=db.collection("results_di1").onSnapshot(sn=>{R=sn.docs.map(d=>d.data());if(view==="dash")drawDash()},e=>{})}catch(e){}}}
-function addCodes(){const t=$("cds").value,re=/SLL1\.([A-Za-z0-9+\/=]+)/g;let m;
-while((m=re.exec(t))){try{const o=JSON.parse(decodeURIComponent(escape(atob(m[1]))));if(!X.some(x=>x.email===o.e&&x.at===o.a))X.push({name:o.n,email:o.e,score:o.s,secs:o.t,at:o.a})}catch(e){}}
-$("cds").value="";drawDash()}
-function drawDash(){const mp=new Map();R.concat(X).forEach(r=>{const k=String(r.email).toLowerCase(),o=mp.get(k);if(!o||r.at<o.at)mp.set(k,r)});
-const rk=rank([...mp.values()]),n=rk.length,cnt=f=>rk.filter(f).length,avg=n?(rk.reduce((a,r)=>a+r.score,0)/n).toFixed(1):"–";
-const st=(v,l)=>`<div class="card" style="margin:0;text-align:center"><div class="big">${v}</div><div class="mut">${l}</div></div>`;
-let h=`<div class="grid" style="margin-top:14px">${st(n,"submitted")}${st(cnt(r=>r.score===N),`scored ${N}/${N}`)}${st(cnt(r=>r.score/N>=.7),"scored 70% or more")}${st(avg,"average score")}</div>`;
-h+=`<div class="card"><div class="row" style="justify-content:space-between;align-items:center;margin:0"><h2 style="margin:0">🏆 Winners</h2><button class="pri" onclick="reveal()">🎉 Reveal next winner</button></div><div style="display:flex;gap:10px;align-items:flex-end;justify-content:center;margin-top:14px">`+[2,1,3].map(p=>{const r=rk[p-1],hh={1:200,2:160,3:130}[p],md=["","🥇","🥈","🥉"][p];
-return `<div style="flex:1;max-width:220px;min-height:${hh}px;background:${p===1?"linear-gradient(#FFC857,#FF9A3D);color:#0A1F44":"var(--card2)"};border-radius:14px 14px 0 0;padding:10px;text-align:center;display:flex;flex-direction:column;justify-content:center"><div style="font-size:40px">${md}</div>${r?(shown[p]?`<b style="font-size:20px">${esc(r.name)}</b><div>${r.score}/${N} · ${fmt(r.secs)}</div>`:`<b style="font-size:28px">?</b>`):`<b>—</b>`}<div style="opacity:.8">Rank ${p}</div></div>`}).join("")+`</div><p class="mut" style="margin:10px 0 0;font-size:14px">Rank = highest score first, then fastest time.</p></div>`;
-h+=`<div class="card" style="overflow-x:auto"><div class="row" style="margin:0"><button onclick="showTbl=!showTbl;drawDash()">${showTbl?"Hide":"Show"} full ranking</button><button onclick="showEm=!showEm;drawDash()">${showEm?"Hide":"Show"} emails</button></div>`;
-if(showTbl)h+=`<table style="margin-top:12px"><tr><th>#</th><th>Name</th>${showEm?"<th>Email</th>":""}<th>Score</th><th>Time</th></tr>${rk.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.name)}</td>${showEm?`<td>${esc(r.email)}</td>`:""}<td>${r.score}/${N}</td><td>${fmt(r.secs)}</td></tr>`).join("")}</table>`;
-h+="</div>";$("dyn").innerHTML=h}
-function reveal(){const nx=[3,2,1].find(p=>!shown[p]);if(!nx)return;shown[nx]=true;drawDash();boom();clap()}
-function boom(){if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;const c=document.createElement("canvas");c.style.cssText="position:fixed;inset:0;pointer-events:none;z-index:99";c.width=innerWidth;c.height=innerHeight;document.body.appendChild(c);const x=c.getContext("2d"),ps=Array.from({length:150},()=>({x:innerWidth/2,y:innerHeight*.6,vx:(Math.random()-.5)*18,vy:-Math.random()*17-4,s:6+Math.random()*6,c:`hsl(${Math.random()*360},90%,60%)`,r:Math.random()*6}));let f=0;(function a(){x.clearRect(0,0,c.width,c.height);ps.forEach(q=>{q.x+=q.vx;q.y+=q.vy;q.vy+=.35;q.r+=.2;x.fillStyle=q.c;x.save();x.translate(q.x,q.y);x.rotate(q.r);x.fillRect(-q.s/2,-q.s/2,q.s,q.s*.6);x.restore()});if(++f<130)requestAnimationFrame(a);else c.remove()})()}
-function clap(){try{const C=new(window.AudioContext||window.webkitAudioContext)(),n=C.sampleRate*2,b=C.createBuffer(1,n,C.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++){const t=i/C.sampleRate;d[i]=(Math.random()*2-1)*(Math.random()<.02?1:.15)*Math.max(0,1-t/2)}const o=C.createBufferSource();o.buffer=b;const g=C.createGain();g.gain.value=.5;o.connect(g);g.connect(C.destination);o.start()}catch(e){}}
-try{claude.use("user").then(u=>{isTeacher=!!(u&&(u.isOwner()||u.canEdit()));if(view==="welcome")render()}).catch(()=>{})}catch(e){}
+/**
+ * Data Interpretation Lab: Class Challenge  (ONE FILE: server code + student page + teacher page)
+ * - Student link:  <web app URL>
+ * - Teacher link:  <web app URL>?page=teacher   (needs the PIN below)
+ * Paste this whole file into Code.gs and delete any other files in the project.
+ * Results are saved in a Google Sheet tab called "Results".
+ * Each email can submit only ONCE (checked here on the server).
+ */
+const TEACHER_PIN = 'CHANGE-ME';   // <-- change this before sharing the student link
+const SHEET_NAME = 'Results';
 
-render();
-</script></body></html>
+// Answer key and explanations stay on the server. Students only receive them AFTER they submit.
+const KEY = [0, 1, 2, 2, 3, 1, 2, 1, 2, 1, 2, 1, 2, 1, 1];
+const WHY = [
+ "March sales were A 180, B 110, C 120, D 130 and E 150. The highest is Shop A with 180.",
+ "Shop B: 100 + 130 + 110 + 160 = 500 phones.",
+ "Monthly totals: January 600, February 600, March 690, April 640. March is the highest.",
+ "Shop E total: 160 + 120 + 150 + 90 = 520. Average = 520 ÷ 4 = 130.",
+ "Shop D went from 80 in January to 140 in April, an increase of 60. Percentage increase = 60 ÷ 80 × 100 = 75%.",
+ "Food is 25% and prizes are 15%. Together: 25 + 15 = 40%.",
+ "The venue is 20% of ₹2,00,000, which is ₹40,000.",
+ "A full circle is 360°. Prizes are 15%, so the angle is 15 × 3.6 = 54°.",
+ "Food is 25% and marketing is 10%, a difference of 15%. 15% of ₹2,00,000 is ₹30,000.",
+ "Decoration is 20% of ₹2,00,000, which is ₹40,000. 10% of ₹40,000 is ₹4,000, so the new amount is ₹44,000.",
+ "Delhi received 8,000 tickets, and 60% of 8,000 is 4,800.",
+ "Not resolved in Jaipur: 40 − 28 = 12 (hundreds). Not resolved in Mumbai: 60 − 45 = 15. The ratio is 12 : 15, which is 4 : 5.",
+ "Total resolved: 28 + 48 + 40 + 45 + 14 = 175 (hundreds). Total received: 250. So 175 ÷ 250 × 100 = 70%.",
+ "At 75%, Delhi resolves 75% of 80 = 60 (hundreds), up from 48. That is 12 hundred more, or 1,200 tickets. The new total is 175 + 12 = 187, and 187 ÷ 250 × 100 = 74.8%.",
+ "80% of 250 = 200 (hundreds). The AI now resolves 175, so it must resolve 25 hundred more, which is 2,500 tickets."
+];
+
+function doGet(e) {
+  const teacher = e && e.parameter && String(e.parameter.page || '').toLowerCase() === 'teacher';
+  return HtmlService.createHtmlOutput(teacher ? TEACHER_HTML : STUDENT_HTML)
+    .setTitle('Data Interpretation Lab')
+    .addMetaTag('viewport', 'width=device-width, initial-scale=1')
+    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+}
+
+// A "round" changes every time the teacher presses "Clear all results", so a new class can play again.
+function round_() {
+  return PropertiesService.getScriptProperties().getProperty('ROUND') || '1';
+}
+function getRound() { return round_(); }
+
+function sheet_() {
+  const props = PropertiesService.getScriptProperties();
+  let ss = null;
+  const id = props.getProperty('SS_ID');
+  if (id) { try { ss = SpreadsheetApp.openById(id); } catch (err) { ss = null; } }
+  if (!ss) { try { ss = SpreadsheetApp.getActive(); } catch (err) { ss = null; } }
+  if (!ss) ss = SpreadsheetApp.create('Data Interpretation Lab results');
+  props.setProperty('SS_ID', ss.getId());
+  let sh = ss.getSheetByName(SHEET_NAME);
+  if (!sh) {
+    sh = ss.insertSheet(SHEET_NAME);
+    sh.appendRow(['Time submitted', 'Name', 'Email', 'Score', 'Out of', 'Time (sec)', 'Answers']);
+    sh.setFrozenRows(1);
+  }
+  return sh;
+}
+
+function clean_(name, email) {
+  name = String(name || '').trim().slice(0, 60);
+  email = String(email || '').trim().toLowerCase().slice(0, 80);
+  if (name.length < 2) return { error: 'Please enter your full name.' };
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return { error: 'Please enter a valid email ID.' };
+  return { name: name, email: email };
+}
+
+function find_(sh, email) {
+  const n = sh.getLastRow();
+  if (n < 2) return null;
+  const v = sh.getRange(2, 1, n - 1, 7).getValues();
+  for (let i = 0; i < v.length; i++) {
+    if (String(v[i][2]).toLowerCase() === email) return { name: v[i][1], score: Number(v[i][3]), secs: Number(v[i][5]) };
+  }
+  return null;
+}
+
+// Called when a student presses Start: blocks a second attempt and starts the server-side timer.
+function startAttempt(name, email) {
+  const c = clean_(name, email);
+  if (c.error) return { ok: false, error: c.error };
+  const prev = find_(sheet_(), c.email);
+  if (prev) return { dup: true, prev: prev, round: round_() };
+  CacheService.getScriptCache().put('st:' + c.email, String(Date.now()), 21600);
+  return { ok: true };
+}
+
+// Called when a student presses Submit Quiz. Score and time are worked out here, not trusted from the browser.
+// One submission per email: a second try returns the first result instead of saving again.
+function submitResult(p) {
+  p = p || {};
+  const c = clean_(p.name, p.email);
+  if (c.error) return { ok: false, error: c.error };
+  const lock = LockService.getScriptLock();
+  lock.waitLock(25000);
+  try {
+    const sh = sheet_();
+    const prev = find_(sh, c.email);
+    if (prev) return { dup: true, prev: prev, round: round_() };
+    const ans = Array.isArray(p.answers) ? p.answers.slice(0, KEY.length).map(Number) : [];
+    let score = 0;
+    for (let i = 0; i < KEY.length; i++) if (ans[i] === KEY[i]) score++;
+    const st = Number(CacheService.getScriptCache().get('st:' + c.email));
+    let secs = st ? Math.round((Date.now() - st) / 1000) : Math.round(Number(p.secs) || 0);
+    secs = Math.min(Math.max(secs, 1), 10800);
+    const letters = KEY.map(function (_, i) { return ans[i] >= 0 && ans[i] <= 3 ? 'ABCD'.charAt(ans[i]) : '-'; }).join('');
+    sh.appendRow([new Date(), c.name, c.email, score, KEY.length, secs, letters]);
+    return { ok: true, score: score, secs: secs, key: KEY, why: WHY, round: round_() };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function getResults(pin) {
+  if (String(pin) !== TEACHER_PIN) return { ok: false, error: 'Wrong PIN.' };
+  const sh = sheet_();
+  const n = sh.getLastRow();
+  let rows = [];
+  if (n > 1) {
+    rows = sh.getRange(2, 1, n - 1, 7).getValues().map(function (r) {
+      return { ts: new Date(r[0]).getTime(), name: String(r[1]), email: String(r[2]), score: Number(r[3]), secs: Number(r[5]) };
+    });
+  }
+  return { ok: true, n: KEY.length, rows: rows, url: sh.getParent().getUrl() };
+}
+
+// Clears all results and starts a new round (students who played before can play again).
+function resetResults(pin) {
+  if (String(pin) !== TEACHER_PIN) return { ok: false, error: 'Wrong PIN.' };
+  const sh = sheet_();
+  if (sh.getLastRow() > 1) sh.deleteRows(2, sh.getLastRow() - 1);
+  PropertiesService.getScriptProperties().setProperty('ROUND', String(Date.now()));
+  return { ok: true };
+}
+
+// ============ PAGES (generated: do not edit by hand) ============
+const STUDENT_HTML = [
+  "<!DOCTYPE html>",
+  "<html lang=\"en\"><head><base target=\"_top\"><meta charset=\"utf-8\"><title>Data Interpretation Lab</title>",
+  "<style>",
+  ":root{--bg:#0A1F44;--card:#102A5C;--card2:#173672;--tx:#F4F7FF;--mut:#A9B8DA;--b:#FF6B1A;--v:#FF9A3D;--c:#FFC857;--ok:#34d399;--bad:#f87171;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}",
+  "*{box-sizing:border-box}",
+  "html{scroll-padding-top:env(safe-area-inset-top,0px)}",
+  "body{margin:0;background:radial-gradient(1000px 500px at 15% -10%,#FF6B1A22,transparent),var(--bg);color:var(--tx);font:17px/1.55 system-ui,-apple-system,\"Segoe UI\",Roboto,sans-serif;min-height:100vh}",
+  ".wrap{max-width:920px;margin:0 auto;padding:16px}",
+  "h1{font-size:clamp(24px,5vw,38px);margin:8px 0 4px;line-height:1.15}",
+  "h1 span{background:linear-gradient(90deg,var(--b),var(--v),var(--c));-webkit-background-clip:text;background-clip:text;color:transparent}",
+  "h2{font-size:22px;margin:0 0 8px}h3{font-size:17px;margin:14px 0 4px;color:var(--c)}",
+  ".card{background:var(--card);border:1px solid #2E4A86;border-radius:18px;padding:18px;margin:14px 0}",
+  ".mut{color:var(--mut)}",
+  ".chip{display:inline-block;padding:2px 12px;border-radius:99px;background:var(--card2);border:1px solid var(--v);color:#FFD7B0;font-size:14px;font-weight:600}",
+  "button{font:inherit;cursor:pointer;border-radius:12px;border:1px solid var(--b);background:var(--card2);color:var(--tx);padding:10px 16px;min-height:44px}",
+  "button:hover:not(:disabled){background:#21448C}",
+  "button:disabled{opacity:.4;cursor:not-allowed}",
+  "button.pri{background:linear-gradient(90deg,var(--b),var(--v));border:0;font-weight:700;color:#0A1F44}",
+  ":focus-visible{outline:3px solid var(--c);outline-offset:2px}",
+  ".row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}",
+  ".bar{height:10px;background:var(--card2);border-radius:9px;overflow:hidden}",
+  ".bar i{display:block;height:100%;background:linear-gradient(90deg,var(--b),var(--c));transition:width .3s}",
+  ".hud{display:flex;justify-content:space-between;gap:10px;margin:8px 0 6px;font-weight:600}",
+  ".op{display:flex;gap:12px;align-items:center;width:100%;text-align:left;margin:8px 0;font-size:18px}",
+  ".op b{display:grid;place-items:center;min-width:30px;height:30px;border-radius:50%;background:var(--bg);border:1px solid var(--b)}",
+  ".op.sel{border-color:var(--c);background:#4a2a14}.op.ok{border-color:var(--ok);background:#0f3a2e}.op.bad{border-color:var(--bad);background:#40191f}",
+  ".op:disabled{opacity:1;cursor:default}",
+  "ol.cl{margin:6px 0 0;padding-left:22px}ol.cl li{margin:4px 0}",
+  ".fb{padding:12px;border-radius:12px;margin-top:12px}.fb.ok{background:#0f3a2e;border:1px solid var(--ok)}.fb.bad{background:#40191f;border:1px solid var(--bad)}",
+  "svg{width:100%;height:auto;max-width:640px;display:block;margin:8px auto}",
+  ".seat{fill:#173672;stroke:#FF6B1A;stroke-width:2}.seat.hl{fill:#FFC85733;stroke:#FFC857;stroke-width:4}",
+  ".nm{fill:#F4F7FF;font:700 22px system-ui}.lb{fill:#9fb0d3;font:14px system-ui}.lk{stroke:#FF9A3D;stroke-width:2;stroke-dasharray:5 4}.lk.hl{stroke:#FFC857;stroke-width:3}",
+  ".grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}",
+  ".big{font-size:56px;font-weight:800;line-height:1}",
+  "input,textarea{font:inherit;width:100%;max-width:440px;padding:10px 12px;border-radius:10px;border:1px solid var(--b);background:var(--bg);color:var(--tx)}",
+  "label{font-weight:600}.brand{font-weight:800;letter-spacing:.18em;color:var(--c);font-size:14px;margin-top:6px}.brand span{font-weight:600;color:var(--mut)}",
+  "table{width:100%;border-collapse:collapse}.tw{overflow-x:auto}th,td{padding:8px;border-bottom:1px solid #2E4A86;text-align:left}",
+  "@media(max-width:520px){.wrap{padding:10px}.card{padding:14px}.op{font-size:16px}}",
+  "</style>",
+  "",
+  "</head><body>",
+  "<div class=\"wrap\">",
+  "<div class=\"brand\">STRIDE <span>SCHOOL OF BUSINESS</span></div>",
+  "<h1>Data Interpretation Lab: <span>Think Like an AI</span></h1>",
+  "<div id=\"hud\" hidden><div class=\"hud\"><span id=\"qn\"></span><span id=\"sc\"></span></div><div class=\"bar\"><i id=\"pb\"></i></div></div>",
+  "<main id=\"app\"></main>",
+  "</div>",
+  "<script>",
+  "const P=[",
+  "{\"t\":\"Table DI\",\"ty\":\"table\",\"title\":\"Data Interpretation 1 · Phones sold by five shops\",\"setup\":\"Read the table carefully. Each row is a shop and each column is a month.\",\"caption\":\"Number of mobile phones sold by five shops in four months\",\"cols\":[\"Jan\",\"Feb\",\"Mar\",\"Apr\"],\"rows\":[[\"Shop A\",120,150,180,150],[\"Shop B\",100,130,110,160],[\"Shop C\",140,90,120,100],[\"Shop D\",80,110,130,140],[\"Shop E\",160,120,150,90]],\"steps\":[\"Add each row to get a shop’s total: A 600, B 500, C 450, D 460, E 520.\",\"Add each column to get the monthly total: Jan 600, Feb 600, Mar 690, Apr 640.\",\"Average = total ÷ number of months. Percentage change = (new − old) ÷ old × 100.\"],\"read\":\"Rows are shops and columns are months. Read the number where the shop’s row meets the month’s column.\",\"trap\":\"Reading the wrong row or column, and working out percentage increase on the new value instead of the old one.\",\"ai\":\"Like reading a dashboard or spreadsheet: totals, averages and growth rates are the first questions a data analyst answers.\",\"tip\":\"Underline the shop and the month before you read a number. For percentage change, always divide by the old value.\"},",
+  "{\"t\":\"Pie chart DI\",\"ty\":\"pie\",\"title\":\"Data Interpretation 2 · College fest budget\",\"setup\":\"The pie chart shows how the total budget of ₹2,00,000 for a college fest was spent. Each slice is a percentage of the total.\",\"caption\":\"Spending of a ₹2,00,000 college fest budget (in percentage)\",\"slices\":[[\"Food\",25],[\"Venue\",20],[\"Decoration\",20],[\"Prizes\",15],[\"Marketing\",10],[\"Others\",10]],\"steps\":[\"All slices of a pie chart add up to 100%: 25 + 20 + 20 + 15 + 10 + 10 = 100.\",\"To find an amount, take the slice’s percentage of the total: 20% of ₹2,00,000 = ₹40,000.\",\"A full circle is 360°, so a slice’s angle = percentage × 3.6. For example, 15% × 3.6 = 54°.\",\"For “how much more”, subtract the percentages first, then change the difference into rupees.\"],\"read\":\"Each slice shows its share of the total budget. A bigger slice means a bigger share.\",\"trap\":\"Mixing up percentages and rupees. Subtract the percentages first, then change the result into an amount.\",\"ai\":\"Like a share-of-spend report in business analytics: every slice is a percentage of one total, and the total is what turns percentages into real numbers.\",\"tip\":\"Remember that 1% of ₹2,00,000 is ₹2,000, and that 1% of a circle is 3.6°. Most pie chart questions become quick.\"},",
+  "{\"t\":\"Table DI\",\"ty\":\"table\",\"title\":\"Data Interpretation 3 · AI support bot tickets\",\"setup\":\"A company uses an AI bot to handle customer tickets in five cities. The first number column gives the tickets received in hundreds (40 means 4,000 tickets). The second column gives the percentage of those tickets that the AI resolved on its own.\",\"caption\":\"Tickets received (in hundreds) and percentage resolved by the AI bot\",\"cols\":[\"Tickets received (hundreds)\",\"Resolved by AI (%)\"],\"rows\":[[\"Jaipur\",40,70],[\"Delhi\",80,60],[\"Pune\",50,80],[\"Mumbai\",60,75],[\"Chennai\",20,70]],\"steps\":[\"Change each percentage into a number first. In hundreds, the AI resolved: Jaipur 28, Delhi 48, Pune 40, Mumbai 45, Chennai 14. That is 175 out of 250 received.\",\"For a ratio of tickets not resolved, subtract from the tickets received first: Jaipur 12 and Mumbai 15.\",\"The overall percentage is total resolved ÷ total received. Do not average the five percentages.\",\"For “what if” questions, change only the number you are told to change, then recalculate the totals.\"],\"read\":\"Rows are cities. The first number column is tickets in hundreds, and the second is the percentage resolved by the AI.\",\"trap\":\"Averaging the five percentages (71%) instead of using the totals (70%), and forgetting that the tickets are in hundreds.\",\"ai\":\"This is how teams measure a support chatbot: the resolution rate shows quality, and the number of tickets resolved shows how much work it takes off human staff.\",\"tip\":\"Convert every percentage into a number first. An overall rate always uses totals, never a plain average of percentages.\"}",
+  "];",
+  "const Q=[{\"p\": 0, \"q\": \"Which shop sold the most phones in March?\", \"o\": [\"Shop A\", \"Shop B\", \"Shop D\", \"Shop E\"], \"hl\": []}, {\"p\": 0, \"q\": \"What is the total number of phones sold by Shop B in the four months?\", \"o\": [\"480\", \"500\", \"520\", \"540\"], \"hl\": []}, {\"p\": 0, \"q\": \"In which month were the total sales of all five shops the highest?\", \"o\": [\"January\", \"February\", \"March\", \"April\"], \"hl\": []}, {\"p\": 0, \"q\": \"What is the average monthly sale of Shop E?\", \"o\": [\"120\", \"125\", \"130\", \"135\"], \"hl\": []}, {\"p\": 0, \"q\": \"By what percentage did Shop D’s sales increase from January to April?\", \"o\": [\"60%\", \"65%\", \"70%\", \"75%\"], \"hl\": []}, {\"p\": 1, \"q\": \"What percentage of the budget was spent on food and prizes together?\", \"o\": [\"35%\", \"40%\", \"45%\", \"50%\"], \"hl\": []}, {\"p\": 1, \"q\": \"How much money was spent on the venue?\", \"o\": [\"₹30,000\", \"₹35,000\", \"₹40,000\", \"₹50,000\"], \"hl\": []}, {\"p\": 1, \"q\": \"What is the central angle of the slice for prizes?\", \"o\": [\"45°\", \"54°\", \"60°\", \"72°\"], \"hl\": []}, {\"p\": 1, \"q\": \"How much more was spent on food than on marketing?\", \"o\": [\"₹20,000\", \"₹25,000\", \"₹30,000\", \"₹35,000\"], \"hl\": []}, {\"p\": 1, \"q\": \"If the decoration amount is increased by 10% of itself, what is the new decoration amount?\", \"o\": [\"₹42,000\", \"₹44,000\", \"₹48,000\", \"₹50,000\"], \"hl\": []}, {\"p\": 2, \"q\": \"How many tickets did the AI bot resolve in Delhi?\", \"o\": [\"4,000\", \"4,500\", \"4,800\", \"5,200\"], \"hl\": []}, {\"p\": 2, \"q\": \"What is the ratio of tickets not resolved by the AI in Jaipur to those not resolved in Mumbai?\", \"o\": [\"3 : 4\", \"4 : 5\", \"5 : 6\", \"2 : 3\"], \"hl\": []}, {\"p\": 2, \"q\": \"Across all five cities, what percentage of tickets was resolved by the AI?\", \"o\": [\"68%\", \"69%\", \"70%\", \"72%\"], \"hl\": []}, {\"p\": 2, \"q\": \"Suppose Delhi improves its AI resolution rate to 75% with the same number of tickets. How many more tickets will the AI resolve, and what will the overall AI resolution rate become?\", \"o\": [\"1,200 more; 72%\", \"1,200 more; 74.8%\", \"1,500 more; 74.8%\", \"1,500 more; 76%\"], \"hl\": []}, {\"p\": 2, \"q\": \"Next quarter the company expects the same total number of tickets and wants an overall AI resolution rate of 80%. How many more tickets must the AI resolve than it does now?\", \"o\": [\"2,000\", \"2,500\", \"3,000\", \"3,500\"], \"hl\": []}];",
+  "function box(x,y,w,h,t,on){return `<rect x=\"${x}\" y=\"${y}\" width=\"${w}\" height=\"${h}\" rx=\"12\" class=\"seat${on?\" hl\":\"\"}\"/><text x=\"${x+w/2}\" y=\"${y+h/2+8}\" text-anchor=\"middle\" class=\"nm\">${t}</text>`}",
+  "function dataVis(p){",
+  "if(p.ty===\"table\"){return `<h3>Data table</h3><p class=\"mut\" style=\"margin:0 0 6px\">${p.caption}</p><div class=\"tw\"><table><tr><th></th>${p.cols.map(c=>`<th>${c}</th>`).join(\"\")}</tr>${p.rows.map(r=>`<tr><th>${r[0]}</th>${r.slice(1).map(v=>`<td>${v}</td>`).join(\"\")}</tr>`).join(\"\")}</table></div>`}",
+  "const cl=[\"#FF6B1A\",\"#FFC857\",\"#4F8CFF\",\"#34D399\",\"#C084FC\",\"#94A3B8\"],cx=160,cy=150,r=120;let a0=-Math.PI/2,s=`<h3>Pie chart</h3><p class=\"mut\" style=\"margin:0 0 6px\">${p.caption}</p><svg viewBox=\"0 0 600 300\" role=\"img\" aria-label=\"Pie chart of the budget\">`;",
+  "p.slices.forEach((sl,i)=>{const a1=a0+sl[1]/100*2*Math.PI,x0=cx+r*Math.cos(a0),y0=cy+r*Math.sin(a0),x1=cx+r*Math.cos(a1),y1=cy+r*Math.sin(a1),m=(a0+a1)/2;",
+  "s+=`<path d=\"M${cx} ${cy}L${x0.toFixed(1)} ${y0.toFixed(1)}A${r} ${r} 0 ${sl[1]>50?1:0} 1 ${x1.toFixed(1)} ${y1.toFixed(1)}Z\" fill=\"${cl[i]}\" stroke=\"#0A1F44\" stroke-width=\"2\"/><text x=\"${(cx+r*.68*Math.cos(m)).toFixed(1)}\" y=\"${(cy+r*.68*Math.sin(m)+6).toFixed(1)}\" text-anchor=\"middle\" style=\"fill:#0A1F44;font:700 17px system-ui\">${sl[1]}%</text><rect x=\"340\" y=\"${55+i*34}\" width=\"20\" height=\"20\" rx=\"4\" fill=\"${cl[i]}\"/><text x=\"370\" y=\"${71+i*34}\" class=\"nm\" style=\"font-size:18px\">${sl[0]}</text>`;a0=a1});",
+  "return s+\"</svg>\"}",
+  "function dia(pi,hl){const p=P[pi];let s=\"\";if(p.ty===\"table\"||p.ty===\"pie\")return dataVis(p);",
+  "if(p.ty===\"bench\"){s=`<svg viewBox=\"0 0 600 205\" role=\"img\" aria-label=\"Three benches with students\">`;",
+  "const g={A:\"♂\",B:\"♀\",C:\"♀\",D:\"♀\",E:\"♂\",F:\"♂\",G:\"?\"},nm=[\"I\",\"II\",\"III\"];",
+  "p.benches.forEach((b,i)=>{const x=10+i*198;s+=`<rect x=\"${x}\" y=\"36\" width=\"184\" height=\"130\" rx=\"16\" fill=\"#17367266\" stroke=\"#2E4A86\" stroke-width=\"2\"/><text x=\"${x+92}\" y=\"26\" text-anchor=\"middle\" class=\"lb\" style=\"font-size:16px\">Bench ${nm[i]}</text>`;",
+  "b.forEach((n,k)=>{const cx=x+92+(k-(b.length-1)/2)*56;s+=`<circle cx=\"${cx}\" cy=\"86\" r=\"25\" class=\"seat${hl.includes(n)?\" hl\":\"\"}\"/><text x=\"${cx}\" y=\"95\" text-anchor=\"middle\" class=\"nm\">${n}</text><text x=\"${cx}\" y=\"140\" text-anchor=\"middle\" class=\"lb\" style=\"font-size:20px\">${g[n]}</text>`})});",
+  "s+=`<text x=\"300\" y=\"195\" text-anchor=\"middle\" class=\"lb\">♀ girl · ♂ boy · ? not stated in the clues</text></svg>`}",
+  "else if(p.ty===\"rows\"){s=`<svg viewBox=\"0 0 600 270\" role=\"img\" aria-label=\"Two lines facing each other\"><text x=\"20\" y=\"26\" class=\"lb\">Men face South ▼</text><text x=\"20\" y=\"262\" class=\"lb\">Ladies face North ▲</text><text x=\"580\" y=\"26\" text-anchor=\"end\" class=\"lb\">West ◀ ▶ East</text>`;",
+  "for(let i=0;i<5;i++){const a=p.row1[i],b=p.row2[i],x=20+i*112;",
+  "s+=`<line x1=\"${x+48}\" y1=\"104\" x2=\"${x+48}\" y2=\"166\" class=\"lk${hl.includes(a)&&hl.includes(b)?\" hl\":\"\"}\"/>`+box(x,40,96,62,a,hl.includes(a))+box(x,168,96,62,b,hl.includes(b))+`<text x=\"${x+48}\" y=\"140\" text-anchor=\"middle\" class=\"lb\" style=\"font-size:12px\">Seat ${i+1}</text>`}",
+  "s+=\"</svg>\"}",
+  "else if(p.ty===\"floors\"){s=`<svg viewBox=\"0 0 600 345\" role=\"img\" aria-label=\"Seven-storey building\"><text x=\"300\" y=\"18\" text-anchor=\"middle\" class=\"lb\">7-storey building</text>`;",
+  "p.floors.forEach((n,i)=>{const f=i+1,y=30+(7-f)*44;s+=`<text x=\"150\" y=\"${y+25}\" text-anchor=\"end\" class=\"lb\" style=\"font-size:16px\">Floor ${f}</text>`+box(170,y,260,38,n,hl.includes(n))+(f===7?`<text x=\"450\" y=\"${y+25}\" class=\"lb\">top floor</text>`:f===1?`<text x=\"450\" y=\"${y+25}\" class=\"lb\">ground floor</text>`:\"\")});",
+  "s+=\"</svg>\"}",
+  "else{const n=p.people.length,w=90,st=110,x0=(600-(n*st-(st-w)))/2;",
+  "s=`<svg viewBox=\"0 0 600 200\" role=\"img\" aria-label=\"Row of seats\"><text x=\"300\" y=\"24\" text-anchor=\"middle\" class=\"lb\">${p.head}</text>`;",
+  "p.people.forEach((nm,i)=>{s+=box(x0+i*st,60,w,64,nm,hl.includes(nm))+`<text x=\"${x0+i*st+w/2}\" y=\"148\" text-anchor=\"middle\" class=\"lb\">Seat ${i+1}</text>`});",
+  "s+=`<text x=\"25\" y=\"186\" class=\"lb\">${p.ll}</text><text x=\"575\" y=\"186\" text-anchor=\"end\" class=\"lb\">${p.rr}</text></svg>`}",
+  "return s}",
+  "function puzzleCard(pi){const p=P[pi];return `<div class=\"card\"><span class=\"chip\">${p.t}</span><h2 style=\"margin-top:8px\">${p.title}</h2><p class=\"mut\" style=\"margin:0\">${p.setup}</p>${p.clues?`<h3>Clues</h3><ol class=\"cl\">${p.clues.map(c=>`<li>${c}</li>`).join(\"\")}</ol>`:dataVis(p)}</div>`}",
+  "",
+  "const N=Q.length;",
+  "let view=\"welcome\",cur=0,A=[],me={name:\"\",email:\"\"},t0=0,tmr=null,warned=false,res=null,prev=null,busy=false,msg=\"\";",
+  "const $=id=>document.getElementById(id);",
+  "const esc=t=>String(t).replace(/[&<>\"']/g,c=>\"&#\"+c.charCodeAt(0)+\";\");",
+  "const fmt=n=>Math.floor(n/60)+\":\"+String(n%60).padStart(2,\"0\");",
+  "const el=()=>Math.max(1,Math.round((Date.now()-t0)/1000));",
+  "function call(fn,args,ok,bad){const g=window.google;if(!(g&&g.script&&g.script.run)){bad({message:\"open this page from the class link\"});return}",
+  "const r=g.script.run.withSuccessHandler(ok).withFailureHandler(bad);r[fn].apply(r,args)}",
+  "const LOCK=\"sll_done\";",
+  "function getLock(){try{return JSON.parse(localStorage.getItem(LOCK))}catch(e){return null}}",
+  "function setLock(o){try{localStorage.setItem(LOCK,JSON.stringify(o))}catch(e){}}",
+  "function clearLock(){try{localStorage.removeItem(LOCK)}catch(e){}}",
+  "function already(r){prev=r.prev;setLock({name:prev.name,score:prev.score,secs:prev.secs,round:r.round});clearInterval(tmr);view=\"already\"}",
+  "function goEnter(){call(\"getRound\",[],rd=>{const l=getLock();if(l&&l.round===rd){prev=l;view=\"already\"}else{if(l)clearLock();view=\"enter\"}render()},()=>{const l=getLock();if(l){prev=l;view=\"already\"}else view=\"enter\";render()})}",
+  "const isDI=pi=>P[pi].ty===\"table\"||P[pi].ty===\"pie\";",
+  "function render(){const app=$(\"app\");$(\"hud\").hidden=view!==\"play\";",
+  "if(view===\"welcome\"){app.innerHTML=`<div class=\"card\"><h2>Welcome, future AI leader</h2><p class=\"mut\">Solve 3 data interpretation sets (${N} questions). Answer all questions, then submit. Your score and your time decide your rank, and the top 3 get the cheers!</p>",
+  "<div class=\"grid\">${P.map((p,i)=>`<div class=\"card\" style=\"margin:0;background:var(--card2)\"><span class=\"chip\">${p.t}</span><p style=\"margin:8px 0 0\">${[\"Read a table of phone sales and answer 5 questions.\",\"Read a pie chart of a fest budget and answer 5 questions.\",\"Read a table of AI support bot tickets and answer 5 harder questions.\"][i]}</p></div>`).join(\"\")}</div>",
+  "<h3>Rules to remember</h3><ol class=\"cl\"><li>Read the table or chart carefully before you read the question.</li><li>Percentages are always taken from the total shown.</li><li>Percentage change is divided by the old value.</li><li>Check the units, such as “in hundreds” or ₹.</li></ol>",
+  "<p class=\"mut\" style=\"margin-bottom:0\">You get <b>one attempt</b> and no feedback until you submit.</p>",
+  "<div class=\"row\"><button class=\"pri\" onclick=\"goEnter()\">🏆 Enter the Class Challenge</button></div></div>`;return}",
+  "if(view===\"enter\"){app.innerHTML=`<div class=\"card\"><h2>Your details</h2><label>Full name<br><input id=\"nm\" autocomplete=\"name\" maxlength=\"60\" value=\"${esc(me.name)}\"></label><br><br><label>Email ID<br><input id=\"em\" type=\"email\" autocomplete=\"email\" maxlength=\"80\" value=\"${esc(me.email)}\"></label><p id=\"er\" role=\"alert\" style=\"margin:8px 0 0\"></p><div class=\"row\"><button class=\"pri\" id=\"go\" onclick=\"begin()\">Start (timer begins)</button><button onclick=\"view='welcome';render()\">Back</button></div></div>`;return}",
+  "if(view===\"already\"){app.innerHTML=`<div class=\"card\"><h2>You have already played</h2><p>${esc(prev.name||me.name)}, your result is with your teacher: <b>${prev.score}/${N}</b> in <b>${fmt(prev.secs)}</b>. Each student can submit only once. Wait for the class announcement!</p></div>`;return}",
+  "if(view===\"sending\"){app.innerHTML=`<div class=\"card\" style=\"text-align:center\"><h2>Submitting your answers…</h2><p class=\"mut\">Please keep this page open.</p></div>`;return}",
+  "if(view===\"play\"){playView();return}",
+  "if(view===\"results\"){const s=res.score,pct=Math.round(s/N*100),f=pct>=90?\"Logic Master\":pct>=70?\"Strong Reasoner\":pct>=50?\"Logic in Progress\":\"Practice and Improve\";",
+  "const miss=[...new Set(Q.filter((q,i)=>res.key[i]!==A[i].sel).map(q=>q.p))];",
+  "app.innerHTML=`<div class=\"card\" style=\"text-align:center\"><h2>Final results</h2><div class=\"big\">${s}<span class=\"mut\" style=\"font-size:28px\">/${N}</span></div><p style=\"font-size:22px;margin:10px 0 0\"><b>${pct}%</b> · ${N-s} incorrect</p><p style=\"font-size:20px;margin:6px 0\">⏱ Time: <b>${fmt(res.secs)}</b> · ${esc(me.name)}</p><p style=\"font-size:24px;font-weight:700;margin:8px 0;color:var(--c)\">${f}</p>",
+  "<div class=\"fb ok\">✅ Your result is submitted to your teacher. Wait for the class announcement!</div>",
+  "<div style=\"text-align:left\"><h3>Your learning tip</h3><p style=\"margin:0\">${miss.length?miss.map(i=>`<b>${P[i].t}:</b> ${P[i].tip}`).join(\"<br><br>\"):\"Perfect round! Next, try DI sets with line graphs and mixed charts.\"}</p></div>",
+  "<div class=\"row\" style=\"justify-content:center\"><button class=\"pri\" onclick=\"view='review';render();scrollTo(0,0)\">Review All Answers</button></div></div>`;return}",
+  "if(view===\"review\"){let h=`<div class=\"row\" style=\"justify-content:space-between;align-items:center\"><h2 style=\"margin:0\">Review all answers</h2><button onclick=\"view='results';render();scrollTo(0,0)\">← Results</button></div>`;",
+  "P.forEach((p,pi)=>{h+=puzzleCard(pi)+`<div class=\"card\" style=\"border-color:var(--v)\"><h2>How to solve it</h2><ol class=\"cl\">${p.steps.map(x=>`<li>${x}</li>`).join(\"\")}</ol><h3>Common trap</h3><p style=\"margin:0\">${p.trap}</p><h3>AI connection</h3><p style=\"margin:0\">${p.ai}</p></div>`;",
+  "Q.forEach((q,i)=>{if(q.p!==pi)return;const ok=res.key[i]===A[i].sel;h+=`<div class=\"card\"><span class=\"chip\" style=\"border-color:${ok?\"var(--ok)\":\"var(--bad)\"}\">${ok?\"Correct\":\"Missed\"}</span><h2 style=\"margin-top:8px\">Q${i+1}. ${q.q}</h2><p style=\"margin:0\"><b>Your answer:</b> ${A[i].sel===null?\"Not answered\":q.o[A[i].sel]}</p><p style=\"margin:4px 0 0\"><b>Correct answer:</b> ${q.o[res.key[i]]}</p><p class=\"mut\" style=\"margin:6px 0 0\">${res.why[i]}</p>${isDI(pi)?\"\":dia(pi,q.hl)}</div>`})});",
+  "app.innerHTML=h}}",
+  "function playView(){const q=Q[cur],a=A[cur],n=A.filter(x=>x.sel!==null).length,un=N-n;",
+  "$(\"qn\").textContent=`Question ${cur+1} of ${N} · ${n} answered`;$(\"sc\").textContent=\"⏱ \"+fmt(el());$(\"pb\").style.width=(n/N*100)+\"%\";",
+  "let h=puzzleCard(q.p)+`<div class=\"card\"><h2>Q${cur+1}. ${q.q}</h2>`+q.o.map((t,k)=>`<button class=\"op ${a.sel===k?\"sel\":\"\"}\" onclick=\"pick(${k})\" aria-pressed=\"${a.sel===k}\"><b>${k+1}</b><span>${t}</span></button>`).join(\"\")+`<p class=\"mut\" style=\"margin:8px 0 0;font-size:14px\">You can change answers until you press Submit Quiz.</p></div>`;",
+  "h+=`<div class=\"row\" style=\"justify-content:center\">${A.map((x,i)=>`<button onclick=\"jump(${i})\" aria-label=\"Go to question ${i+1}\" style=\"min-width:44px;padding:6px;${i===cur?\"border-color:var(--c);\":\"\"}${x.sel!==null?\"background:#4a2a14\":\"\"}\">${i+1}</button>`).join(\"\")}</div>`;",
+  "if(msg)h+=`<div class=\"fb bad\" role=\"alert\">${esc(msg)}</div>`;",
+  "if(warned&&un>0)h+=`<div class=\"fb bad\" role=\"alert\">${un} question${un>1?\"s are\":\" is\"} still unanswered and will count as wrong. Press Submit Quiz again to finish anyway.</div>`;",
+  "h+=`<div class=\"row\" style=\"justify-content:space-between\"><button onclick=\"nav(-1)\" ${cur===0?\"disabled\":\"\"}>← Previous</button>${cur===N-1?\"\":`<button onclick=\"nav(1)\">Next →</button>`}<button class=\"pri\" onclick=\"submitPlay()\">Submit Quiz</button></div>`;",
+  "$(\"app\").innerHTML=h}",
+  "function err(t){const e=$(\"er\");if(e){e.textContent=t;e.style.color=\"var(--bad)\"}}",
+  "function begin(){if(busy)return;const n=$(\"nm\").value.trim(),e=$(\"em\").value.trim().toLowerCase();me={name:n,email:e};",
+  "if(n.length<2){err(\"Please enter your full name.\");return}",
+  "if(!/^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/.test(e)){err(\"Please enter a valid email ID.\");return}",
+  "busy=true;$(\"go\").disabled=true;$(\"er\").textContent=\"Checking…\";$(\"er\").style.color=\"var(--mut)\";",
+  "call(\"startAttempt\",[n,e],r=>{busy=false;",
+  "if(r&&r.dup){already(r);render();return}",
+  "if(!r||!r.ok){err((r&&r.error)||\"Could not start. Please try again.\");const b=$(\"go\");if(b)b.disabled=false;return}",
+  "A=Q.map(()=>({sel:null}));cur=0;warned=false;msg=\"\";t0=Date.now();clearInterval(tmr);",
+  "tmr=setInterval(()=>{if(view===\"play\")$(\"sc\").textContent=\"⏱ \"+fmt(el())},1000);view=\"play\";render();scrollTo(0,0)},",
+  "x=>{busy=false;err(\"Could not connect: \"+((x&&x.message)||\"check your internet\")+\".\");const b=$(\"go\");if(b)b.disabled=false})}",
+  "function pick(k){if(view!==\"play\")return;A[cur].sel=k;render()}",
+  "function jump(i){cur=i;render();scrollTo(0,0)}",
+  "function nav(d){cur=Math.max(0,Math.min(N-1,cur+d));render();scrollTo(0,0)}",
+  "function submitPlay(){if(view!==\"play\"||busy)return;const un=A.filter(x=>x.sel===null).length;",
+  "if(un>0&&!warned){warned=true;render();return}",
+  "busy=true;msg=\"\";view=\"sending\";render();",
+  "call(\"submitResult\",[{name:me.name,email:me.email,answers:A.map(x=>x.sel===null?-1:x.sel),secs:el()}],",
+  "r=>{busy=false;if(r&&r.dup){already(r)}else if(r&&r.ok){res=r;clearInterval(tmr);setLock({name:me.name,score:r.score,secs:r.secs,round:r.round});view=\"results\"}else{msg=(r&&r.error)||\"Submit failed. Please try again.\";view=\"play\"}render();scrollTo(0,0)},",
+  "x=>{busy=false;msg=\"Could not reach the server (\"+((x&&x.message)||\"no connection\")+\"). Your answers are safe: press Submit Quiz again.\";view=\"play\";render()})}",
+  "render();",
+  "</script>",
+  "</body></html>",
+  ""
+].join('\n');
+
+const TEACHER_HTML = [
+  "<!DOCTYPE html>",
+  "<html lang=\"en\"><head><base target=\"_top\"><meta charset=\"utf-8\"><title>Data Interpretation Lab: Teacher</title>",
+  "<style>",
+  ":root{--bg:#0A1F44;--card:#102A5C;--card2:#173672;--tx:#F4F7FF;--mut:#A9B8DA;--b:#FF6B1A;--v:#FF9A3D;--c:#FFC857;--ok:#34d399;--bad:#f87171;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}",
+  "*{box-sizing:border-box}",
+  "html{scroll-padding-top:env(safe-area-inset-top,0px)}",
+  "body{margin:0;background:radial-gradient(1000px 500px at 15% -10%,#FF6B1A22,transparent),var(--bg);color:var(--tx);font:17px/1.55 system-ui,-apple-system,\"Segoe UI\",Roboto,sans-serif;min-height:100vh}",
+  ".wrap{max-width:920px;margin:0 auto;padding:16px}",
+  "h1{font-size:clamp(24px,5vw,38px);margin:8px 0 4px;line-height:1.15}",
+  "h1 span{background:linear-gradient(90deg,var(--b),var(--v),var(--c));-webkit-background-clip:text;background-clip:text;color:transparent}",
+  "h2{font-size:22px;margin:0 0 8px}h3{font-size:17px;margin:14px 0 4px;color:var(--c)}",
+  ".card{background:var(--card);border:1px solid #2E4A86;border-radius:18px;padding:18px;margin:14px 0}",
+  ".mut{color:var(--mut)}",
+  ".chip{display:inline-block;padding:2px 12px;border-radius:99px;background:var(--card2);border:1px solid var(--v);color:#FFD7B0;font-size:14px;font-weight:600}",
+  "button{font:inherit;cursor:pointer;border-radius:12px;border:1px solid var(--b);background:var(--card2);color:var(--tx);padding:10px 16px;min-height:44px}",
+  "button:hover:not(:disabled){background:#21448C}",
+  "button:disabled{opacity:.4;cursor:not-allowed}",
+  "button.pri{background:linear-gradient(90deg,var(--b),var(--v));border:0;font-weight:700;color:#0A1F44}",
+  ":focus-visible{outline:3px solid var(--c);outline-offset:2px}",
+  ".row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}",
+  ".bar{height:10px;background:var(--card2);border-radius:9px;overflow:hidden}",
+  ".bar i{display:block;height:100%;background:linear-gradient(90deg,var(--b),var(--c));transition:width .3s}",
+  ".hud{display:flex;justify-content:space-between;gap:10px;margin:8px 0 6px;font-weight:600}",
+  ".op{display:flex;gap:12px;align-items:center;width:100%;text-align:left;margin:8px 0;font-size:18px}",
+  ".op b{display:grid;place-items:center;min-width:30px;height:30px;border-radius:50%;background:var(--bg);border:1px solid var(--b)}",
+  ".op.sel{border-color:var(--c);background:#4a2a14}.op.ok{border-color:var(--ok);background:#0f3a2e}.op.bad{border-color:var(--bad);background:#40191f}",
+  ".op:disabled{opacity:1;cursor:default}",
+  "ol.cl{margin:6px 0 0;padding-left:22px}ol.cl li{margin:4px 0}",
+  ".fb{padding:12px;border-radius:12px;margin-top:12px}.fb.ok{background:#0f3a2e;border:1px solid var(--ok)}.fb.bad{background:#40191f;border:1px solid var(--bad)}",
+  "svg{width:100%;height:auto;max-width:640px;display:block;margin:8px auto}",
+  ".seat{fill:#173672;stroke:#FF6B1A;stroke-width:2}.seat.hl{fill:#FFC85733;stroke:#FFC857;stroke-width:4}",
+  ".nm{fill:#F4F7FF;font:700 22px system-ui}.lb{fill:#9fb0d3;font:14px system-ui}.lk{stroke:#FF9A3D;stroke-width:2;stroke-dasharray:5 4}.lk.hl{stroke:#FFC857;stroke-width:3}",
+  ".grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}",
+  ".big{font-size:56px;font-weight:800;line-height:1}",
+  "input,textarea{font:inherit;width:100%;max-width:440px;padding:10px 12px;border-radius:10px;border:1px solid var(--b);background:var(--bg);color:var(--tx)}",
+  "label{font-weight:600}.brand{font-weight:800;letter-spacing:.18em;color:var(--c);font-size:14px;margin-top:6px}.brand span{font-weight:600;color:var(--mut)}",
+  "table{width:100%;border-collapse:collapse}.tw{overflow-x:auto}th,td{padding:8px;border-bottom:1px solid #2E4A86;text-align:left}",
+  "@media(max-width:520px){.wrap{padding:10px}.card{padding:14px}.op{font-size:16px}}",
+  "</style>",
+  "",
+  "</head><body>",
+  "<div class=\"wrap\">",
+  "<div class=\"brand\">STRIDE <span>SCHOOL OF BUSINESS</span></div>",
+  "<h1>Teacher Dashboard: <span>Class Challenge</span></h1>",
+  "<div id=\"login\" class=\"card\"><h2>Teacher PIN</h2><label>Enter your PIN<br><input id=\"pin\" type=\"password\" autocomplete=\"off\" onkeydown=\"if(event.key==='Enter')login()\"></label><p id=\"pe\" role=\"alert\" style=\"color:var(--bad);margin:8px 0 0\"></p><div class=\"row\"><button class=\"pri\" onclick=\"login()\">Open dashboard</button></div></div>",
+  "<div id=\"dash\" hidden>",
+  "<div class=\"row\" style=\"align-items:center;margin-top:0\"><button onclick=\"load(false)\">↻ Refresh</button><span class=\"mut\" id=\"stamp\"></span><a id=\"sheet\" href=\"#\" target=\"_blank\" rel=\"noopener\" hidden style=\"color:var(--c)\">Open Google Sheet</a><button id=\"clr\" onclick=\"clearAll()\" style=\"margin-left:auto\">Clear all results</button></div>",
+  "<div id=\"dyn\"></div>",
+  "</div>",
+  "</div>",
+  "<script>",
+  "",
+  "const $=id=>document.getElementById(id);",
+  "const esc=t=>String(t).replace(/[&<>\"']/g,c=>\"&#\"+c.charCodeAt(0)+\";\");",
+  "const fmt=n=>Math.floor(n/60)+\":\"+String(n%60).padStart(2,\"0\");",
+  "let pin=\"\",R=[],N=13,shown={},showTbl=false,showEm=false,tm=null,stamp=\"\",sheetUrl=\"\",clr=false;",
+  "function call(fn,args,ok,bad){const g=window.google;if(!(g&&g.script&&g.script.run)){bad({message:\"open this page from the web app link\"});return}",
+  "const r=g.script.run.withSuccessHandler(ok).withFailureHandler(bad);r[fn].apply(r,args)}",
+  "function login(){const v=$(\"pin\").value;if(!v){$(\"pe\").textContent=\"Please enter the PIN.\";return}pin=v;$(\"pe\").textContent=\"Checking…\";load(true)}",
+  "function load(first){call(\"getResults\",[pin],r=>{if(!r||!r.ok){if(first)$(\"pe\").textContent=(r&&r.error)||\"Wrong PIN.\";return}",
+  "R=r.rows;N=r.n;sheetUrl=r.url||\"\";stamp=new Date().toLocaleTimeString();if(first)shell();drawDash()},",
+  "x=>{if(first)$(\"pe\").textContent=\"Could not connect: \"+((x&&x.message)||\"check your internet\")+\".\"})}",
+  "function shell(){$(\"login\").hidden=true;$(\"dash\").hidden=false;clearInterval(tm);tm=setInterval(()=>load(false),20000)}",
+  "const rank=l=>l.slice().sort((a,b)=>b.score-a.score||a.secs-b.secs||a.ts-b.ts);",
+  "function drawDash(){const rk=rank(R),n=rk.length,cnt=f=>rk.filter(f).length,avg=n?(rk.reduce((a,r)=>a+r.score,0)/n).toFixed(1):\"–\";",
+  "const st=(v,l)=>`<div class=\"card\" style=\"margin:0;text-align:center\"><div class=\"big\">${v}</div><div class=\"mut\">${l}</div></div>`;",
+  "let h=`<div class=\"grid\" style=\"margin-top:14px\">${st(n,\"submitted\")}${st(cnt(r=>r.score===N),`scored ${N}/${N}`)}${st(cnt(r=>r.score/N>=.7),\"scored 70% or more\")}${st(avg,\"average score\")}</div>`;",
+  "h+=`<div class=\"card\"><div class=\"row\" style=\"justify-content:space-between;align-items:center;margin:0\"><h2 style=\"margin:0\">🏆 Winners</h2><button class=\"pri\" onclick=\"reveal()\">🎉 Reveal next winner</button></div><div style=\"display:flex;gap:10px;align-items:flex-end;justify-content:center;margin-top:14px\">`+[2,1,3].map(p=>{const r=rk[p-1],hh={1:200,2:160,3:130}[p],md=[\"\",\"🥇\",\"🥈\",\"🥉\"][p];",
+  "return `<div style=\"flex:1;max-width:220px;min-height:${hh}px;background:${p===1?\"linear-gradient(#FFC857,#FF9A3D);color:#0A1F44\":\"var(--card2)\"};border-radius:14px 14px 0 0;padding:10px;text-align:center;display:flex;flex-direction:column;justify-content:center\"><div style=\"font-size:40px\">${md}</div>${r?(shown[p]?`<b style=\"font-size:20px\">${esc(r.name)}</b><div>${r.score}/${N} · ${fmt(r.secs)}</div>`:`<b style=\"font-size:28px\">?</b>`):`<b>—</b>`}<div style=\"opacity:.8\">Rank ${p}</div></div>`}).join(\"\")+`</div><p class=\"mut\" style=\"margin:10px 0 0;font-size:14px\">Rank = highest score first, then fastest time.</p></div>`;",
+  "h+=`<div class=\"card\" style=\"overflow-x:auto\"><div class=\"row\" style=\"margin:0\"><button onclick=\"showTbl=!showTbl;drawDash()\">${showTbl?\"Hide\":\"Show\"} full ranking</button><button onclick=\"showEm=!showEm;drawDash()\">${showEm?\"Hide\":\"Show\"} emails</button></div>`;",
+  "if(showTbl)h+=`<table style=\"margin-top:12px\"><tr><th>#</th><th>Name</th>${showEm?\"<th>Email</th>\":\"\"}<th>Score</th><th>Time</th></tr>${rk.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.name)}</td>${showEm?`<td>${esc(r.email)}</td>`:\"\"}<td>${r.score}/${N}</td><td>${fmt(r.secs)}</td></tr>`).join(\"\")}</table>`;",
+  "h+=\"</div>\";",
+  "$(\"dyn\").innerHTML=h;$(\"stamp\").textContent=\"Updated \"+stamp;const a=$(\"sheet\");if(sheetUrl){a.href=sheetUrl;a.hidden=false}}",
+  "function reveal(){const nx=[3,2,1].find(p=>!shown[p]);if(!nx)return;shown[nx]=true;drawDash();boom();clap()}",
+  "function clearAll(){const b=$(\"clr\");if(!clr){clr=true;b.textContent=\"Click again to delete ALL results\";setTimeout(()=>{clr=false;const x=$(\"clr\");if(x)x.textContent=\"Clear all results\"},5000);return}",
+  "clr=false;b.textContent=\"Clearing…\";call(\"resetResults\",[pin],r=>{R=[];shown={};b.textContent=\"Clear all results\";drawDash()},x=>{b.textContent=\"Clear all results\"})}",
+  "function boom(){if(matchMedia(\"(prefers-reduced-motion: reduce)\").matches)return;const c=document.createElement(\"canvas\");c.style.cssText=\"position:fixed;inset:0;pointer-events:none;z-index:99\";c.width=innerWidth;c.height=innerHeight;document.body.appendChild(c);const x=c.getContext(\"2d\"),ps=Array.from({length:150},()=>({x:innerWidth/2,y:innerHeight*.6,vx:(Math.random()-.5)*18,vy:-Math.random()*17-4,s:6+Math.random()*6,c:`hsl(${Math.random()*360},90%,60%)`,r:Math.random()*6}));let f=0;(function a(){x.clearRect(0,0,c.width,c.height);ps.forEach(q=>{q.x+=q.vx;q.y+=q.vy;q.vy+=.35;q.r+=.2;x.fillStyle=q.c;x.save();x.translate(q.x,q.y);x.rotate(q.r);x.fillRect(-q.s/2,-q.s/2,q.s,q.s*.6);x.restore()});if(++f<130)requestAnimationFrame(a);else c.remove()})()}",
+  "function clap(){try{const C=new(window.AudioContext||window.webkitAudioContext)(),n=C.sampleRate*2,b=C.createBuffer(1,n,C.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++){const t=i/C.sampleRate;d[i]=(Math.random()*2-1)*(Math.random()<.02?1:.15)*Math.max(0,1-t/2)}const o=C.createBufferSource();o.buffer=b;const g=C.createGain();g.gain.value=.5;o.connect(g);g.connect(C.destination);o.start()}catch(e){}}",
+  "</script>",
+  "</body></html>",
+  ""
+].join('\n');
